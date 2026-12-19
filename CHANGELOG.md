@@ -4,18 +4,28 @@ Each release of ludi-geom (tabula until 0.4.0), newest first. A version is a tag
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## Unreleased
+## 0.5.0 (2026-12-19)
+
+tabula renamed into the ludi family, its game layer handed to ludi-tree.
 
 ### Renamed
 
 - tabula is ludi-geom, one library of the ludi family beside ludi-tree. Its headers are `<ludi/geom/...>`, its namespace
   is `ludi`, its targets are `ludi::geom` and `ludi::bit_board`, its package is `find_package(ludi-geom)`, and its
-  options are spelled `LUDI_GEOM_...`.
+  options are spelled `LUDI_GEOM_...` (#98).
 
 ### Game layer
 
 - The game layer, `<tabula/game/...>`, is gone: the concepts, `node` with its `history()`, and `perft` live on in
-  ludi-tree, which builds game trees over these boards.
+  ludi-tree, which builds game trees over these boards (#98). They go there as #96 left them: `node` keeps its members
+  in the order its constructor takes them, calls its distance from the root `ply`, and walks its history to the root.
+
+### Project
+
+- Every definition sits under a `detail/` folder, with each public header a front over it at its old path, and cpp-ci's
+  layering check holds the folders to that (#97).
+- CI runs on workflows rendered from rhalbersma/cpp-ci v0.22.0, coverage is gated at 100% of lines and branches, and the
+  documentation is published as a site (#97).
 
 ## 0.4.0 (2026-12-17)
 

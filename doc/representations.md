@@ -536,6 +536,11 @@ In v0.4.0:
 - New: the game layer, the concepts `state`, `action`, `transition` and `game`, with `node`, `expand`, `perft` and
   `divide` over a transition.
 
+In v0.5.0:
+
+- tabula becomes ludi-geom: headers `<ludi/geom/...>`, namespace `ludi`, targets `ludi::geom` and `ludi::bit_board`.
+- The game layer moves to ludi-tree.
+
 The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
 in a pull request of its own, with dctl's array generator as its client.
