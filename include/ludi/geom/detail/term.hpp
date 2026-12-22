@@ -9,17 +9,17 @@
 #include <ludi/geom/detail/oper.hpp> // oper
 #include <ludi/geom/detail/rect.hpp> // rect
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // One block of a region as written, and whether it is added or cut.
 struct term
 {
-        ludi::rect rect;
+        ludi::geom::rect rect;
         detail::oper oper = detail::oper::cut;
 
         [[nodiscard]] friend auto operator==(term const&, term const&) -> bool = default;
 };
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_TERM_HPP

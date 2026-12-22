@@ -17,16 +17,16 @@
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <ranges>                         // iota
 
-using namespace ludi;
+using namespace ludi::geom;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Board)
 
 BOOST_AUTO_TEST_CASE(EveryGameModelsABoard)
 {
-        static_assert(ludi::board<chess::board> and ludi::board<draughts::board> and ludi::board<stratego::board>);
-        static_assert(ludi::board<alquerque::board> and ludi::board<morris::board> and ludi::board<xiangqi::board> and ludi::board<janggi::board>);
-        static_assert(not ludi::board<region> and not ludi::board<rect>);
+        static_assert(ludi::geom::board<chess::board> and ludi::geom::board<draughts::board> and ludi::geom::board<stratego::board>);
+        static_assert(ludi::geom::board<alquerque::board> and ludi::geom::board<morris::board> and ludi::geom::board<xiangqi::board> and ludi::geom::board<janggi::board>);
+        static_assert(not ludi::geom::board<region> and not ludi::geom::board<rect>);
         BOOST_CHECK(true);
 }
 

@@ -12,7 +12,7 @@
 #include <string>                       // string
 #include <string_view>                  // string_view
 
-namespace ludi {
+namespace ludi::geom {
 
 // The square a name such as j10 gives: its file lettered and its rank numbered from a1, on any board.
 [[nodiscard]] constexpr auto from_algebraic(std::string_view name)
@@ -34,6 +34,6 @@ namespace ludi {
         return static_cast<char>('a' + sq.file) + detail::to_decimal(sq.rank + 1);
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELS_ALGEBRAIC_HPP

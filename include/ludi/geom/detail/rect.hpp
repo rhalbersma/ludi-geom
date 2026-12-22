@@ -14,7 +14,7 @@
 #include <stdexcept>                             // invalid_argument
 #include <string_view>                           // string_view
 
-namespace ludi {
+namespace ludi::geom {
 
 // The squares from an offset across an extent, rank by rank: a half-open block, empty by default.
 struct rect
@@ -131,6 +131,6 @@ struct rect
         }
 };
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_RECT_HPP

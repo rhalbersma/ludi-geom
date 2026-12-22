@@ -91,7 +91,6 @@ target_sources(
         include/ludi/geom/square.hpp
         include/ludi/geom/step.hpp
         include/ludi/geom/symmetries.hpp
-        include/ludi/geom/tuple.hpp
         include/ludi/geom/vector.hpp
 )
 

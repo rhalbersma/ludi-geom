@@ -15,20 +15,20 @@
 
 namespace games::battleship {
 
-using ludi::rect;
+using ludi::geom::rect;
 
 // Battleship plays every square and counts and names them by row from the top and column from the left.
 struct board
 {
-        ludi::region region;
-        ludi::played played = ludi::played::all;
-        ludi::origin origin = ludi::origin::top_left;
-        ludi::labels labels = ludi::labels::battleship;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::all;
+        ludi::geom::origin origin = ludi::geom::origin::top_left;
+        ludi::geom::labels labels = ludi::geom::labels::battleship;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(ludi::board<board>);
+static_assert(ludi::geom::board<board>);
 
 inline constexpr auto standard = board{rect(10, 10)};
 

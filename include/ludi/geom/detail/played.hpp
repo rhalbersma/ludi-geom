@@ -8,7 +8,7 @@
 
 #include <cstdint> // int8_t
 
-namespace ludi {
+namespace ludi::geom {
 
 // The squares a board plays on: all of them, or the colour of its chequer whose file plus rank has this parity.
 enum class played : std::int8_t
@@ -18,6 +18,6 @@ enum class played : std::int8_t
         odd  = 1, // a1 does not, as in Italian draughts
 };
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_PLAYED_HPP

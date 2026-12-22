@@ -15,9 +15,9 @@ BOOST_AUTO_TEST_CASE(TaikyokuShogiFillsTwentyOneWords)
 {
         constexpr auto word = static_cast<std::size_t>(std::numeric_limits<std::uint64_t>::digits);
         constexpr auto area = 36UZ * 36UZ;
-        static_assert(ludi::detail::align_up(area, word) / word == 21);
-        static_assert(ludi::detail::align_up(word, word) == word);
-        static_assert(ludi::detail::align_up(0UZ, word) == 0);
+        static_assert(ludi::geom::detail::align_up(area, word) / word == 21);
+        static_assert(ludi::geom::detail::align_up(word, word) == word);
+        static_assert(ludi::geom::detail::align_up(0UZ, word) == 0);
         BOOST_CHECK(true);
 }
 

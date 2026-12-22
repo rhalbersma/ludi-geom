@@ -6,7 +6,7 @@
 #ifndef LUDI_GEOM_DETAIL_VECTOR_HPP
 #define LUDI_GEOM_DETAIL_VECTOR_HPP
 
-namespace ludi {
+namespace ludi::geom {
 
 // A step between squares: files to the right and ranks upward.
 struct vector
@@ -47,6 +47,6 @@ struct vector
         return n * v;
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_VECTOR_HPP

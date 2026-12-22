@@ -12,7 +12,7 @@
 #include <array>                         // array
 #include <ranges>                        // iota
 
-namespace ludi {
+namespace ludi::geom {
 
 // Which of the eight symmetries map the board onto itself, its squares and the colour it plays, indexed by dihedral.
 template<board B>
@@ -28,6 +28,6 @@ template<board B>
         return result;
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_SYMMETRIES_HPP

@@ -20,23 +20,23 @@
 
 namespace games::draughts {
 
-using ludi::labels;
-using ludi::origin;
-using ludi::played;
-using ludi::rect;
+using ludi::geom::labels;
+using ludi::geom::origin;
+using ludi::geom::played;
+using ludi::geom::rect;
 
 // Draughts plays one colour of a chequer and numbers its squares from the top left.
 struct board
 {
-        ludi::region region;
-        ludi::played played = ludi::played::even;
-        ludi::origin origin = ludi::origin::top_left;
-        ludi::labels labels = ludi::labels::numeric;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::even;
+        ludi::geom::origin origin = ludi::geom::origin::top_left;
+        ludi::geom::labels labels = ludi::geom::labels::numeric;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(ludi::board<board>);
+static_assert(ludi::geom::board<board>);
 
 inline constexpr auto nano            = board{rect(4, 4)};
 inline constexpr auto micro           = board{rect(6, 6)};
@@ -54,8 +54,8 @@ inline constexpr auto mertens_cut_j10 = board{rect(10, 10) - "j10"};
 inline constexpr auto mertens_add_k9  = board{rect(10, 10) + "k9"};
 
 // The international board embedded, named by width and height; Frisian also captures along files and ranks.
-inline constexpr auto embedded_11x10 = ludi::embedding(international, ludi::padded{.right = 1});
-inline constexpr auto embedded_13x10 = ludi::embedding(international, ludi::padded{.right = 3});
+inline constexpr auto embedded_11x10 = ludi::geom::embedding(international, ludi::geom::padded{.right = 1});
+inline constexpr auto embedded_13x10 = ludi::geom::embedding(international, ludi::geom::padded{.right = 3});
 
 static_assert(embedded_11x10.width() == 11 and embedded_11x10.height() == 10);
 static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
@@ -67,10 +67,10 @@ static_assert(embedded_13x10.width() == 13 and embedded_13x10.height() == 10);
 }
 
 // International draughts with one played square cut, indexed by that square's number less one.
-inline constexpr auto international_sans = [] -> std::array<board, ludi::size(international)> {
-        std::array<board, ludi::size(international)> result;
+inline constexpr auto international_sans = [] -> std::array<board, ludi::geom::size(international)> {
+        std::array<board, ludi::geom::size(international)> result;
         for (auto const n : std::views::iota(1UZ, result.size() + 1UZ)) {
-                result[n - 1UZ] = board{international.region - rect(ludi::from_numeric(international, n))};
+                result[n - 1UZ] = board{international.region - rect(ludi::geom::from_numeric(international, n))};
         }
         return result;
 }();

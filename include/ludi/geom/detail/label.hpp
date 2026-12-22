@@ -18,7 +18,7 @@
 #include <string>                                 // string, to_string
 #include <utility>                                // to_underlying
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // Whether a format spec's letter names labels.
 [[nodiscard]] constexpr auto is_label_spec(char spec) noexcept
@@ -48,6 +48,6 @@ template<board B>
         }
 }
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_LABEL_HPP

@@ -17,25 +17,25 @@
 
 namespace games::alquerque {
 
-using ludi::rect;
+using ludi::geom::rect;
 
 // Alquerque plays on every point of its grid and names them from a1; diagonals join only the points of one colour.
 struct board
 {
-        ludi::region region;
-        ludi::played played = ludi::played::all;
-        ludi::origin origin = ludi::origin::bottom_left;
-        ludi::labels labels = ludi::labels::algebraic;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::all;
+        ludi::geom::origin origin = ludi::geom::origin::bottom_left;
+        ludi::geom::labels labels = ludi::geom::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(ludi::board<board>);
+static_assert(ludi::geom::board<board>);
 
 inline constexpr auto standard = board{rect(5, 5)};
 
 // Alquerque embedded, named by width and height: one padding file keeps a diagonal step from wrapping.
-inline constexpr auto embedded_6x5 = ludi::embedding(standard, ludi::padded{.right = 1});
+inline constexpr auto embedded_6x5 = ludi::geom::embedding(standard, ludi::geom::padded{.right = 1});
 
 static_assert(embedded_6x5.width() == 6 and embedded_6x5.height() == 5);
 

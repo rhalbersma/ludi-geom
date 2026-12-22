@@ -12,7 +12,7 @@
 #include <ranges>                         // iota
 #include <stdexcept>                      // invalid_argument
 
-using namespace ludi;
+using namespace ludi::geom;
 
 BOOST_AUTO_TEST_SUITE(Rect)
 

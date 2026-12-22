@@ -14,15 +14,15 @@
 
 struct draughts
 {
-        ludi::region region;
-        ludi::played played = ludi::played::even;
-        ludi::origin origin = ludi::origin::top_left;
-        ludi::labels labels = ludi::labels::numeric;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::even;
+        ludi::geom::origin origin = ludi::geom::origin::top_left;
+        ludi::geom::labels labels = ludi::geom::labels::numeric;
 };
 
 auto main() -> int
 {
-        constexpr auto international = ludi::embedding(draughts{ludi::rect(10, 10)}, ludi::padded{.right = 1});
-        static_assert(ludi::squares<international>().size() == 50);
-        return ludi::squares<international>().size() == 50 ? 0 : 1;
+        constexpr auto international = ludi::geom::embedding(draughts{ludi::geom::rect(10, 10)}, ludi::geom::padded{.right = 1});
+        static_assert(ludi::geom::squares<international>().size() == 50);
+        return ludi::geom::squares<international>().size() == 50 ? 0 : 1;
 }

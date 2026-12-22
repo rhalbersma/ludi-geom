@@ -13,20 +13,20 @@
 #include <cstddef>                       // size_t
 #include <utility>                       // to_underlying
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // The squares a board plays on within its bounding rect: all of them, or one colour of its chequer.
 struct grid
 {
-        ludi::rect rect;
-        ludi::played played = ludi::played::all;
+        ludi::geom::rect rect;
+        ludi::geom::played played = ludi::geom::played::all;
 
         [[nodiscard]] friend auto operator==(grid const&, grid const&) -> bool = default;
 
         [[nodiscard]] constexpr auto plays(square sq) const noexcept
                 -> bool
         {
-                return played == ludi::played::all or (sq.file + sq.rank) % 2 == std::to_underlying(played);
+                return played == ludi::geom::played::all or (sq.file + sq.rank) % 2 == std::to_underlying(played);
         }
 
         [[nodiscard]] constexpr auto contains(square sq) const noexcept
@@ -38,21 +38,21 @@ struct grid
         [[nodiscard]] constexpr auto size() const noexcept
                 -> std::size_t
         {
-                return played == ludi::played::all ? rect.size() : (rect.size() + (plays(rect.offset) ? 1UZ : 0UZ)) / 2;
+                return played == ludi::geom::played::all ? rect.size() : (rect.size() + (plays(rect.offset) ? 1UZ : 0UZ)) / 2;
         }
 
         // The played squares before this one, rank by rank from the bottom left.
         [[nodiscard]] constexpr auto index(square sq) const noexcept
                 -> std::size_t
         {
-                return played == ludi::played::all ? rect.index(sq) : rect.index(sq) / 2;
+                return played == ludi::geom::played::all ? rect.index(sq) : rect.index(sq) / 2;
         }
 
         // The played square with n played squares before it.
         [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept
                 -> square
         {
-                if (played == ludi::played::all) {
+                if (played == ludi::geom::played::all) {
                         return rect[n];
                 }
                 // On an odd width every played place has the offset's parity; on an even width, each rank's.
@@ -76,6 +76,6 @@ struct grid
         return {.rect = image, .played = g.plays(g.rect.offset) == even_corner ? played::even : played::odd};
 }
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_GRID_HPP

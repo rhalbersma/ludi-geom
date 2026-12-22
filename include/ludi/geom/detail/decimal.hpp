@@ -10,7 +10,7 @@
 #include <string>      // string
 #include <string_view> // string_view
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 inline constexpr auto decimal_base = 10;
 
@@ -45,6 +45,6 @@ inline constexpr auto decimal_base = 10;
         return number;
 }
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_DECIMAL_HPP

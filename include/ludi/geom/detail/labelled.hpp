@@ -9,20 +9,20 @@
 #include <ludi/geom/detail/board.hpp>  // board
 #include <ludi/geom/detail/square.hpp> // square
 
-namespace ludi {
+namespace ludi::geom {
 
 // A square with the board that names it, for formatting in the board's labels.
 template<board B>
 struct labelled
 {
         B board;
-        ludi::square square;
+        ludi::geom::square square;
 };
 
 // MSVC deduces no class template argument from an aggregate's members.
 template<board B>
 labelled(B, square) -> labelled<B>;
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELLED_HPP

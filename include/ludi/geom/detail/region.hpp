@@ -23,7 +23,7 @@
 #include <span>                          // span
 #include <stdexcept>                     // invalid_argument, length_error
 
-namespace ludi {
+namespace ludi::geom {
 
 // The squares of a board: its tight bounding rect from a1, and one bit per square of it, rank by rank.
 struct region
@@ -35,7 +35,7 @@ struct region
 
         static constexpr auto capacity = detail::align_up(max_area, word_bits);
 
-        ludi::rect bounds;
+        ludi::geom::rect bounds;
         std::array<std::uint64_t, capacity / word_bits> bits = {};
 
         region() = default;
@@ -247,6 +247,6 @@ private:
         return detail::expr(lhs) + rhs;
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_REGION_HPP

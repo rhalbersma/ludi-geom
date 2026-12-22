@@ -17,7 +17,7 @@
 #include <ranges>                             // iota
 #include <stdexcept>                          // out_of_range
 
-namespace ludi {
+namespace ludi::geom {
 
 // A board as a game defines it: its squares, the colour it plays, where its numbers start, and its labels.
 template<class B>
@@ -76,6 +76,6 @@ template<board B>
         throw std::out_of_range("a board plays on fewer squares than that");
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_BOARD_HPP

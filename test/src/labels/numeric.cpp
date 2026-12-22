@@ -20,7 +20,7 @@
 #include <ranges>                          // iota
 #include <stdexcept>                       // invalid_argument, out_of_range
 
-using namespace ludi;
+using namespace ludi::geom;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Numeric)

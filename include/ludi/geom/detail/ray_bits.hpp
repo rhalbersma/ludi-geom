@@ -13,7 +13,7 @@
 #include <ranges>                         // iota
 #include <span>                           // span
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // The bits a slider passes in one direction, nearest first, up to the first square the embedding lacks.
 template<std::size_t Capacity>
@@ -54,6 +54,6 @@ inline constexpr auto ray_table = make_ray_bits<E>();
 template<embedding E>
 using ray_spans = std::array<std::array<std::span<std::size_t const>, ray_table<E>[0].size()>, ray_table<E>.size()>;
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_RAY_BITS_HPP

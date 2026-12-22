@@ -15,20 +15,20 @@
 
 namespace games::stratego {
 
-using ludi::rect;
+using ludi::geom::rect;
 
 // Stratego plays every square and names its squares from a1.
 struct board
 {
-        ludi::region region;
-        ludi::played played = ludi::played::all;
-        ludi::origin origin = ludi::origin::bottom_left;
-        ludi::labels labels = ludi::labels::algebraic;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::all;
+        ludi::geom::origin origin = ludi::geom::origin::bottom_left;
+        ludi::geom::labels labels = ludi::geom::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(ludi::board<board>);
+static_assert(ludi::geom::board<board>);
 
 inline constexpr auto l_attaque   = board{rect(9, 10) - rect("c5", "c6") - rect("e5", "e6") - rect("g5", "g6")};
 inline constexpr auto classic     = board{rect(10, 10) - rect("c5", "d6") - rect("g5", "h6")};

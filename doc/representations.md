@@ -102,12 +102,12 @@ layer owns no representation: an engine's position, state and move are its own, 
 ```cpp
 struct embedding
 {
-        ludi::region region;
-        ludi::played played;
-        ludi::padded padded;
+        ludi::geom::region region;
+        ludi::geom::played played;
+        ludi::geom::padded padded;
 
         template<board B>
-        constexpr explicit embedding(B const& b, ludi::padded pad = {});  // the board in its own orientation
+        constexpr explicit embedding(B const& b, ludi::geom::padded pad = {});  // the board in its own orientation
 };
 ```
 
@@ -290,8 +290,8 @@ public:
 ```
 
 The board-level ordinal of a square, its count among the board's squares, is `ordinal(board, sq)`, the inverse of
-`at(board, n)`. Code that brings all of `ludi` into scope writes `ludi::index`, as POSIX declares an `index` function
-at global scope.
+`at(board, n)`. Code that brings all of `ludi::geom` into scope writes `ludi::geom::index`, as POSIX declares an
+`index` function at global scope.
 
 The type carries the embedding, so an index of one board cannot key a table or a mailbox of another, and a lookup by
 square or by number fails to compile until it is converted on purpose. `index<E>(square(i)) == i` for every index and
@@ -463,7 +463,7 @@ under the same symmetry, and need no helper of their own.
 
 ## 10. What stays with the engine
 
-- **The boards it plays,** as models of `ludi::board`.
+- **The boards it plays,** as models of `ludi::geom::board`.
 - **The piece encoding:** one-hot planes (2×6 in chess), factored planes (6+2, or draughts' white, black and kings),
   binary slices, or an array of codes. Converting between codes and planes is a bit-matrix transpose; if it is ever
   wanted it belongs in xstd-bits.
@@ -540,6 +540,13 @@ In v0.5.0:
 
 - tabula becomes ludi-geom: headers `<ludi/geom/...>`, namespace `ludi`, targets `ludi::geom` and `ludi::bit_board`.
 - The game layer moves to ludi-tree.
+
+In v0.6.0:
+
+- The namespace becomes `ludi::geom`, and its internals `ludi::geom::detail`, as each ludi library's namespace follows
+  its headers' path.
+- The tuple algorithms, `tuple_c` with `for_each`, `remove_if`, `find` and the rest, are gone. No library uses them:
+  dctl holds its directions as a value, and folds over its elements.
 
 The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
