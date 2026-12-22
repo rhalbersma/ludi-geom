@@ -9,7 +9,7 @@
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <format>                         // format_error
 
-using namespace ludi;
+using namespace ludi::geom;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Label)

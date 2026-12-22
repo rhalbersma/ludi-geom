@@ -17,7 +17,7 @@
 #include <cstddef>                        // ptrdiff_t, size_t
 #include <utility>                        // to_underlying
 
-namespace ludi {
+namespace ludi::geom {
 
 // A set of an embedding's squares, one bit per index from the first square's, in the narrowest blocks that hold them.
 template<embedding E>
@@ -149,6 +149,6 @@ template<compass D, bit_board_type B>
         return detail::embedding_of<B>.stride(D) > 0 ? b.back() : b.front();
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_BIT_BOARD_HPP

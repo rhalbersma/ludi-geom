@@ -11,7 +11,7 @@
 #include <concepts> // unsigned_integral
 #include <cstddef>  // size_t
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // Rounds value up to the next multiple of a power-of-two alignment.
 template<std::unsigned_integral T>
@@ -27,6 +27,6 @@ template<std::unsigned_integral T>
         return static_cast<T>(sum - static_cast<T>(sum & mask));
 }
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_ALIGN_UP_HPP

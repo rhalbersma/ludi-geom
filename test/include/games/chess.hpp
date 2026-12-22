@@ -16,34 +16,34 @@
 
 namespace games::chess {
 
-using ludi::rect;
+using ludi::geom::rect;
 
 // Chess plays every square and names its squares from a1.
 struct board
 {
-        ludi::region region;
-        ludi::played played = ludi::played::all;
-        ludi::origin origin = ludi::origin::bottom_left;
-        ludi::labels labels = ludi::labels::algebraic;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::all;
+        ludi::geom::origin origin = ludi::geom::origin::bottom_left;
+        ludi::geom::labels labels = ludi::geom::labels::algebraic;
 
         [[nodiscard]] friend auto operator==(board const&, board const&) -> bool = default;
 };
 
-static_assert(ludi::board<board>);
+static_assert(ludi::geom::board<board>);
 
 inline constexpr auto standard   = board{rect(8, 8)};
 inline constexpr auto capablanca = board{rect(10, 8)};
 inline constexpr auto grand      = board{rect(10, 10)};
 
 // The embeddings engines put the board in, named by their width and height; 16x8 is 0x88.
-inline constexpr auto embedded_8x8      = ludi::embedding(standard);
-inline constexpr auto embedded_10x12    = ludi::embedding(standard, ludi::padded{.top = 2, .right = 1, .bottom = 2, .left = 1});
-inline constexpr auto embedded_16x8     = ludi::embedding(standard, ludi::padded{.right = 8});
-inline constexpr auto embedded_15x12_33 = ludi::embedding(standard, ludi::padded{.top = 2, .right = 4, .bottom = 2, .left = 3});
-inline constexpr auto embedded_15x12_34 = ludi::embedding(standard, ludi::padded{.top = 2, .right = 3, .bottom = 2, .left = 4});
-inline constexpr auto embedded_15x15    = ludi::embedding(standard, ludi::padded{.top = 4, .right = 4, .bottom = 3, .left = 3});
-inline constexpr auto embedded_16x12    = ludi::embedding(standard, ludi::padded{.top = 2, .right = 4, .bottom = 2, .left = 4});
-inline constexpr auto embedded_16x16    = ludi::embedding(standard, ludi::padded{.top = 4, .right = 4, .bottom = 4, .left = 4});
+inline constexpr auto embedded_8x8      = ludi::geom::embedding(standard);
+inline constexpr auto embedded_10x12    = ludi::geom::embedding(standard, ludi::geom::padded{.top = 2, .right = 1, .bottom = 2, .left = 1});
+inline constexpr auto embedded_16x8     = ludi::geom::embedding(standard, ludi::geom::padded{.right = 8});
+inline constexpr auto embedded_15x12_33 = ludi::geom::embedding(standard, ludi::geom::padded{.top = 2, .right = 4, .bottom = 2, .left = 3});
+inline constexpr auto embedded_15x12_34 = ludi::geom::embedding(standard, ludi::geom::padded{.top = 2, .right = 3, .bottom = 2, .left = 4});
+inline constexpr auto embedded_15x15    = ludi::geom::embedding(standard, ludi::geom::padded{.top = 4, .right = 4, .bottom = 3, .left = 3});
+inline constexpr auto embedded_16x12    = ludi::geom::embedding(standard, ludi::geom::padded{.top = 2, .right = 4, .bottom = 2, .left = 4});
+inline constexpr auto embedded_16x16    = ludi::geom::embedding(standard, ludi::geom::padded{.top = 4, .right = 4, .bottom = 4, .left = 4});
 
 static_assert(embedded_8x8.width() == 8 and embedded_8x8.height() == 8);
 static_assert(embedded_10x12.width() == 10 and embedded_10x12.height() == 12);

@@ -11,7 +11,7 @@
 #include <cstdint>                       // uint8_t
 #include <utility>                       // to_underlying
 
-namespace ludi {
+namespace ludi::geom {
 
 // The corner a board's numbers count from, rank by rank and file by file away from it.
 enum class origin : std::uint8_t
@@ -29,6 +29,6 @@ enum class origin : std::uint8_t
         return std::array{dihedral::identity, dihedral::mirror_horizontal, dihedral::mirror_vertical, dihedral::rotate180}[std::to_underlying(o)];
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_ORIGIN_HPP

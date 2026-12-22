@@ -12,7 +12,7 @@
 #include <ranges>                         // iota
 #include <span>                           // span
 
-namespace ludi {
+namespace ludi::geom {
 
 // Indexed by compass direction, then by the bit of the square a slider starts from; built on first use.
 template<embedding E>
@@ -28,6 +28,6 @@ inline constexpr auto rays = [] -> detail::ray_spans<E> {
         return table;
 }();
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_RAY_HPP

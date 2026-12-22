@@ -12,7 +12,7 @@
 #include <ludi/geom/detail/square.hpp>    // operator+, square
 #include <cstddef>                        // ptrdiff_t, size_t
 
-namespace ludi {
+namespace ludi::geom {
 
 // N steps along a compass point of the board, the orthogonal ones two squares long on a chequer.
 template<compass D, int N = 1>
@@ -31,6 +31,6 @@ template<compass D, int N = 1, embedding E>
         return index<E>(static_cast<std::size_t>(static_cast<std::ptrdiff_t>(static_cast<std::size_t>(i)) + stride));
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_STEP_HPP

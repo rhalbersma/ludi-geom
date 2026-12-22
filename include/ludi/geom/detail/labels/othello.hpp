@@ -13,7 +13,7 @@
 #include <string>                       // string
 #include <string_view>                  // string_view
 
-namespace ludi {
+namespace ludi::geom {
 
 // The square's Othello name, such as c4: its column lettered from the left and its row numbered from the top.
 template<board B>
@@ -38,6 +38,6 @@ template<board B>
         return {.file = bounds.offset.file + (name.front() - 'a'), .rank = top - detail::from_decimal(name.substr(1)) + 1};
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELS_OTHELLO_HPP

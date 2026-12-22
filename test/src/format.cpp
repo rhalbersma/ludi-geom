@@ -32,8 +32,8 @@ BOOST_AUTO_TEST_CASE(TheDefaultLabelsAreTheBoardsOwn)
 
 BOOST_AUTO_TEST_CASE(AnEmbeddingPrintsItsBitsInItsOwnOrientation)
 {
-        BOOST_CHECK_EQUAL(std::format("{}", ludi::embedding(draughts::nano, ludi::padded{.right = 1})), "       8       9\n   5       6    \n       3       4\n   0       1    \n");
-        BOOST_CHECK_EQUAL(std::format("{}", ludi::least(draughts::nano, ludi::padded{.right = 1})), "   7       8    \n       5       6\n   2       3    \n       0       1\n");
+        BOOST_CHECK_EQUAL(std::format("{}", ludi::geom::embedding(draughts::nano, ludi::geom::padded{.right = 1})), "       8       9\n   5       6    \n       3       4\n   0       1    \n");
+        BOOST_CHECK_EQUAL(std::format("{}", ludi::geom::least(draughts::nano, ludi::geom::padded{.right = 1})), "   7       8    \n       5       6\n   2       3    \n       0       1\n");
 }
 
 BOOST_AUTO_TEST_CASE(DraughtsLabelsNumberFromTheOrigin)
@@ -83,7 +83,7 @@ BOOST_AUTO_TEST_CASE(AlgebraicLabelsCountFromTheBottomLeftWhereverNumberingStart
 
 BOOST_AUTO_TEST_CASE(ASquareFormatsInItsBoardsLabels)
 {
-        auto const j10 = ludi::labelled{draughts::international, ludi::from_algebraic("j10")};
+        auto const j10 = ludi::geom::labelled{draughts::international, ludi::geom::from_algebraic("j10")};
         BOOST_CHECK_EQUAL(std::format("{}", j10), "5");
         BOOST_CHECK_EQUAL(std::format("{:a}", j10), "j10");
 }
@@ -97,21 +97,21 @@ BOOST_AUTO_TEST_CASE(AFormatSpecIsOneLetterOfTheLabels)
 
 BOOST_AUTO_TEST_CASE(ALabelledSquaresSpecIsOneLetterOfTheLabels)
 {
-        auto const j10 = ludi::labelled{draughts::international, ludi::from_algebraic("j10")};
+        auto const j10 = ludi::geom::labelled{draughts::international, ludi::geom::from_algebraic("j10")};
         BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:n}", std::make_format_args(j10))), std::format_error);
         BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:dd}", std::make_format_args(j10))), std::format_error);
 }
 
 BOOST_AUTO_TEST_CASE(AnEmbeddingTakesNoSpec)
 {
-        auto const e = ludi::embedding(draughts::nano, ludi::padded{.right = 1});
+        auto const e = ludi::geom::embedding(draughts::nano, ludi::geom::padded{.right = 1});
         BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:d}", std::make_format_args(e))), std::format_error);
 }
 
 // A parse context may end without the closing brace, as one handed straight to parse does.
 BOOST_AUTO_TEST_CASE(AParseStopsAtTheEndOfItsContext)
 {
-        auto const j10 = ludi::labelled{draughts::international, ludi::from_algebraic("j10")};
+        auto const j10 = ludi::geom::labelled{draughts::international, ludi::geom::from_algebraic("j10")};
         for (auto const spec : {std::string_view(), std::string_view("d")}) {
                 auto board_ctx = std::format_parse_context(spec);
                 BOOST_CHECK(std::formatter<std::remove_cvref_t<decltype(draughts::nano)>>().parse(board_ctx) == board_ctx.end());
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(AParseStopsAtTheEndOfItsContext)
                 BOOST_CHECK(std::formatter<std::remove_cvref_t<decltype(j10)>>().parse(square_ctx) == square_ctx.end());
         }
         auto embedding_ctx = std::format_parse_context(std::string_view());
-        BOOST_CHECK(std::formatter<ludi::embedding>().parse(embedding_ctx) == embedding_ctx.end());
+        BOOST_CHECK(std::formatter<ludi::geom::embedding>().parse(embedding_ctx) == embedding_ctx.end());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

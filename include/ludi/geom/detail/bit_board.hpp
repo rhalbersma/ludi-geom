@@ -20,7 +20,7 @@
 #include <limits>                                  // numeric_limits
 #include <ranges>                                  // iota, range_value_t
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // The lowest index of a square, which a bit_board's first bit stands for.
 template<embedding E>
@@ -133,6 +133,6 @@ inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         return table;
 }();
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_BIT_BOARD_HPP

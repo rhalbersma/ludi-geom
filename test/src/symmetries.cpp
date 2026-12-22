@@ -17,7 +17,7 @@
 #include <array>                    // array
 #include <utility>                  // to_underlying
 
-using namespace ludi;
+using namespace ludi::geom;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Symmetries)

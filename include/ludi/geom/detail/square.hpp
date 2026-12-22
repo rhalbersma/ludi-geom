@@ -8,7 +8,7 @@
 
 #include <ludi/geom/detail/vector.hpp> // vector
 
-namespace ludi {
+namespace ludi::geom {
 
 // A square on the canonical grid: files left to right and ranks bottom to top, from 0 at a1.
 struct square
@@ -37,6 +37,6 @@ struct square
         return {.file = lhs.file - rhs.file, .rank = lhs.rank - rhs.rank};
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_SQUARE_HPP

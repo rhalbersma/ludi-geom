@@ -13,7 +13,7 @@
 #include <ranges>                         // iota
 #include <stdexcept>                      // invalid_argument, length_error
 
-using namespace ludi;
+using namespace ludi::geom;
 using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Region)

@@ -15,7 +15,7 @@
 #include <cstdint>                      // uint8_t
 #include <utility>                      // to_underlying
 
-namespace ludi {
+namespace ludi::geom {
 
 // The eight symmetries of a square grid: the rotations anticlockwise, then the mirrors.
 enum class dihedral : std::uint8_t
@@ -125,6 +125,6 @@ inline constexpr auto dihedral_elements = 8UZ;
         return bounds.offset + (apply(d, s - bounds.offset) - shift);
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_DIHEDRAL_HPP

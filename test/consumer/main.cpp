@@ -13,17 +13,17 @@
 
 struct chess
 {
-        ludi::region region;
-        ludi::played played = ludi::played::all;
-        ludi::origin origin = ludi::origin::bottom_left;
-        ludi::labels labels = ludi::labels::algebraic;
+        ludi::geom::region region;
+        ludi::geom::played played = ludi::geom::played::all;
+        ludi::geom::origin origin = ludi::geom::origin::bottom_left;
+        ludi::geom::labels labels = ludi::geom::labels::algebraic;
 };
 
 auto main() -> int
 {
-        constexpr auto standard = chess{ludi::rect(8, 8)};
-        static_assert(ludi::board<chess>);
-        static_assert(ludi::size(standard) == 64);
-        static_assert(ludi::embedding(standard).size() == 64);
-        return ludi::size(standard) == 64 ? 0 : 1;
+        constexpr auto standard = chess{ludi::geom::rect(8, 8)};
+        static_assert(ludi::geom::board<chess>);
+        static_assert(ludi::geom::size(standard) == 64);
+        static_assert(ludi::geom::embedding(standard).size() == 64);
+        return ludi::geom::size(standard) == 64 ? 0 : 1;
 }

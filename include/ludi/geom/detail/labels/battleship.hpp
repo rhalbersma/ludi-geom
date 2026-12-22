@@ -13,7 +13,7 @@
 #include <string>                       // string
 #include <string_view>                  // string_view
 
-namespace ludi {
+namespace ludi::geom {
 
 // The square's Battleship name, such as B7: its row lettered from the top and its column numbered from the left.
 template<board B>
@@ -38,6 +38,6 @@ template<board B>
         return {.file = bounds.offset.file + detail::from_decimal(name.substr(1)) - 1, .rank = top - (name.front() - 'A')};
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELS_BATTLESHIP_HPP

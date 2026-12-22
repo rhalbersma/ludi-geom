@@ -14,7 +14,7 @@
 #include <cstddef>                       // size_t
 #include <stdexcept>                     // invalid_argument, out_of_range
 
-namespace ludi {
+namespace ludi::geom {
 
 // The square a number names, counted from 1 at the board's origin over its bounding rect, lakes included.
 template<board B>
@@ -46,6 +46,6 @@ template<board B>
         return apply(d, detail::grid{.rect = bounds, .played = b.played}).index(apply(d, bounds, sq)) + 1;
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELS_NUMERIC_HPP

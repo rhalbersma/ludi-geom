@@ -6,7 +6,7 @@
 #ifndef LUDI_GEOM_DETAIL_LABELS_LABELS_HPP
 #define LUDI_GEOM_DETAIL_LABELS_LABELS_HPP
 
-namespace ludi {
+namespace ludi::geom {
 
 // How a board names its squares; each value is the letter that asks for it in a format spec.
 enum class labels : char
@@ -18,6 +18,6 @@ enum class labels : char
         shogi      = 's', // 1a from the top right
 };
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELS_LABELS_HPP

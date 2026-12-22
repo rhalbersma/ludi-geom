@@ -6,7 +6,7 @@
 #ifndef LUDI_GEOM_DETAIL_PADDED_HPP
 #define LUDI_GEOM_DETAIL_PADDED_HPP
 
-namespace ludi {
+namespace ludi::geom {
 
 // The columns and rows of sentinels around a board's embedding, each side named by itself.
 struct padded
@@ -19,6 +19,6 @@ struct padded
         [[nodiscard]] friend auto operator==(padded const&, padded const&) -> bool = default;
 };
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_PADDED_HPP

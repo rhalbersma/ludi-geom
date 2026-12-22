@@ -25,19 +25,19 @@
 #include <stdexcept>                     // invalid_argument, out_of_range
 #include <utility>                       // to_underlying
 
-namespace ludi {
+namespace ludi::geom {
 
 // A board placed in a padded grid, numbered rank by rank from the grid's bottom left, answering in the board's frame.
 struct embedding
 {
-        ludi::region region;
-        ludi::played played        = ludi::played::all;
-        ludi::padded padded        = {};
-        ludi::dihedral orientation = ludi::dihedral::identity;
-        ludi::rect placed; // the board's bounds under the orientation, kept so that no lookup turns them again
+        ludi::geom::region region;
+        ludi::geom::played played        = ludi::geom::played::all;
+        ludi::geom::padded padded        = {};
+        ludi::geom::dihedral orientation = ludi::geom::dihedral::identity;
+        ludi::geom::rect placed; // the board's bounds under the orientation, kept so that no lookup turns them again
 
         // A board's squares placed under the orientation, with the padding around the placed grid.
-        constexpr embedding(ludi::region r, ludi::played p, ludi::padded pad, ludi::dihedral d = ludi::dihedral::identity)
+        constexpr embedding(ludi::geom::region r, ludi::geom::played p, ludi::geom::padded pad, ludi::geom::dihedral d = ludi::geom::dihedral::identity)
                 : region(r)
                 , played(p)
                 , padded(pad)
@@ -51,15 +51,15 @@ struct embedding
 
         // A board in its own orientation.
         template<board B>
-        constexpr explicit embedding(B const& b, ludi::padded pad = {})
+        constexpr explicit embedding(B const& b, ludi::geom::padded pad = {})
                 : embedding(b.region, b.played, pad)
         {}
 
         // Whether every rank steps by the same strides: on a chequer, only an odd padded width interleaves the ranks.
-        [[nodiscard]] static constexpr auto has_uniform_strides(int padded_width, ludi::played p) noexcept
+        [[nodiscard]] static constexpr auto has_uniform_strides(int padded_width, ludi::geom::played p) noexcept
                 -> bool
         {
-                return p == ludi::played::all or padded_width % 2 != 0;
+                return p == ludi::geom::played::all or padded_width % 2 != 0;
         }
 
         [[nodiscard]] friend auto operator==(embedding const&, embedding const&) -> bool = default;
@@ -104,7 +104,7 @@ struct embedding
         [[nodiscard]] constexpr auto operator[](std::size_t i) const noexcept
                 -> square
         {
-                if (played == ludi::played::all) {
+                if (played == ludi::geom::played::all) {
                         return coordinates(i);
                 }
                 // An odd padded width alternates the colours along the line, so that one of the two places is played.
@@ -117,7 +117,7 @@ struct embedding
                 -> std::size_t
         {
                 auto const [file, rank] = offset(oriented(sq));
-                if (file < 0 or file >= width() or rank < 0 or rank >= height() or (played != ludi::played::all and parity(sq) != std::to_underlying(played))) {
+                if (file < 0 or file >= width() or rank < 0 or rank >= height() or (played != ludi::geom::played::all and parity(sq) != std::to_underlying(played))) {
                         throw std::out_of_range("the square is no place of the embedding's grid of the colour played");
                 }
                 return place(file, rank);
@@ -160,7 +160,7 @@ struct embedding
         [[nodiscard]] constexpr auto directions() const noexcept
                 -> std::array<vector, compass_points>
         {
-                auto const step = played == ludi::played::all ? 1 : 2;
+                auto const step = played == ludi::geom::played::all ? 1 : 2;
                 return {
                         {
                                 {.file = 0, .rank = step},  // N
@@ -183,7 +183,7 @@ struct embedding
                 for (auto const d : std::views::iota(0UZ, table.size())) {
                         auto const step = apply(orientation, directions()[d]);
                         auto const span = step.file + (step.rank * width());
-                        table[d]        = played == ludi::played::all ? span : span / 2;
+                        table[d]        = played == ludi::geom::played::all ? span : span / 2;
                 }
                 return table;
         }
@@ -209,7 +209,7 @@ struct embedding
 
 private:
         [[nodiscard]] constexpr auto oriented_played() const noexcept
-                -> ludi::played
+                -> ludi::geom::played
         {
                 return apply(orientation, detail::grid{.rect = region.bounding_rect(), .played = played}).played;
         }
@@ -244,7 +244,7 @@ private:
                 -> std::size_t
         {
                 auto const linear = static_cast<std::size_t>(file) + (static_cast<std::size_t>(rank) * static_cast<std::size_t>(width()));
-                return played == ludi::played::all ? linear : linear / 2;
+                return played == ludi::geom::played::all ? linear : linear / 2;
         }
 };
 
@@ -272,6 +272,6 @@ template<board B>
         return *best;
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_EMBEDDING_HPP

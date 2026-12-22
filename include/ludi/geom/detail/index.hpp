@@ -11,7 +11,7 @@
 #include <compare>                        // strong_ordering
 #include <cstddef>                        // size_t
 
-namespace ludi {
+namespace ludi::geom {
 
 // A place of one embedding's padded grid, so that an index of one board keys no table of another.
 template<embedding E>
@@ -47,6 +47,6 @@ public:
         }
 };
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_INDEX_HPP

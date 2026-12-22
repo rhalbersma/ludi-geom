@@ -12,7 +12,7 @@
 #include <array>                    // array
 #include <ranges>                   // iota
 
-using namespace ludi;
+using namespace ludi::geom;
 
 BOOST_AUTO_TEST_SUITE(Dihedral)
 

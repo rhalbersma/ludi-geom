@@ -13,7 +13,7 @@
 #include <string>                       // string
 #include <string_view>                  // string_view
 
-namespace ludi {
+namespace ludi::geom {
 
 // The square's shogi name, such as 7f: its file numbered from the right and its rank lettered from the top.
 template<board B>
@@ -38,6 +38,6 @@ template<board B>
         return {.file = end.file - detail::from_decimal(name.substr(0, name.size() - 1)), .rank = end.rank - 1 - (name.back() - 'a')};
 }
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_LABELS_SHOGI_HPP

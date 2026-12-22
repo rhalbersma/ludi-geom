@@ -6,7 +6,7 @@
 #ifndef LUDI_GEOM_DETAIL_OPER_HPP
 #define LUDI_GEOM_DETAIL_OPER_HPP
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // What a term of a region does with its block, spelt as the operator that writes it.
 enum class oper : char
@@ -15,6 +15,6 @@ enum class oper : char
         add = '+',
 };
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_OPER_HPP

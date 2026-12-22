@@ -8,7 +8,7 @@
 
 #include <cstdint> // uint8_t
 
-namespace ludi {
+namespace ludi::geom {
 
 // The eight directions of an embedding, clockwise from north, as they index its directions, strides and rays.
 enum class compass : std::uint8_t
@@ -26,6 +26,6 @@ enum class compass : std::uint8_t
 // How many points the compass has, one direction each.
 inline constexpr auto compass_points = 8UZ;
 
-} // namespace ludi
+} // namespace ludi::geom
 
 #endif // LUDI_GEOM_DETAIL_COMPASS_HPP

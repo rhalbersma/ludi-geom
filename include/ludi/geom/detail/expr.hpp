@@ -11,7 +11,7 @@
 #include <ludi/geom/detail/term.hpp> // term
 #include <vector>                    // vector
 
-namespace ludi::detail {
+namespace ludi::geom::detail {
 
 // A region as written: its terms in order, held only while the initialiser that converts it runs.
 struct expr
@@ -37,6 +37,6 @@ struct expr
         }
 };
 
-} // namespace ludi::detail
+} // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_EXPR_HPP
