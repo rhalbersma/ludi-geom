@@ -394,6 +394,26 @@ played squares, every other one, and an orthogonal line is reached only by the t
 over unchanged. The edge masks above are lines too: for a step east, `edge<E, compass::E, 1>` is the last file.
 Their reach widens with the step, as a knight's leap east masks the last two files.
 
+**Sets of directions.** A piece moves along a set of compass points: a flying king along the four diagonals, a rook
+along the four orthogonals. `compass_set` holds such a set as a value, in the order a generator visits its members,
+and is structural, so a constant set is a template argument. `remove_if` and `transform` derive sets from sets, such
+as the directions a capture may continue in, or a side's directions turned to face the other way. `for_each`,
+`any_of` and `fold_or` hand each member to a function as a constant `compass_c`, so that `step<d()>` and `ray<d()>`
+inside it see a constant direction; they unroll and are forced inline, as a generator calls them in its innermost
+loops. `fold_or` calls every member and joins the answers with `|`, a union of sets or a non-short-circuit or.
+
+A set's rays are a table too, and the rays cut at their first blocker take one run:
+
+```cpp
+ray<Ds>(i) == fold_or<Ds>([&](auto d) { return ray<d()>(i); })
+ray<Ds>(i, empty) == ray<Ds>(i) ^ fold_or<Ds>([&](auto d) {   // the classical approach
+        auto const blockers = ray<d()>(i) - empty;
+        return blockers.empty() ? blockers : ray<d()>(nearest<d()>(blockers));
+})
+```
+
+A blocker's own ray is the shadow it casts and lies within the union, so one xor cuts every ray, the blockers kept.
+
 **Meaning in the board's frame, lookup by index.** What a table means is fixed in the board's frame: a direction is a
 compass point or a vector of the board, and a rank is a rank of the board. Where it is stored is the embedding's: each
 table has one entry per index, and is looked up by `index<E>`, the key an engine already holds after taking a square
@@ -546,10 +566,13 @@ In v0.6.0:
 - The namespace becomes `ludi::geom`, and its internals `ludi::geom::detail`, as each ludi library's namespace follows
   its headers' path.
 - The tuple algorithms, `tuple_c` with `for_each`, `remove_if`, `find` and the rest, are gone. No library uses them:
-  dctl holds its directions as a value, and folds over its elements.
+  dctl holds its directions as a value, and folds over its members.
 - `index<E>` holds the narrowest unsigned type that counts its grid's places, a byte for every board in the catalogue, so
   a game stores its moves' squares as indices.
 - `rank` and `file` look their sets up in tables, as `ray` does, and are empty off the board's bounds.
+- New: `compass_set`, with `remove_if` and `transform`; `for_each`, `any_of` and `fold_or` over a set, forced inline;
+  and `ray<Ds>(i)` and `ray<Ds>(i, empty)`, a set's rays and those rays cut at their first blockers. dctl's directions,
+  its fold and its flying king's moves are these.
 
 The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,

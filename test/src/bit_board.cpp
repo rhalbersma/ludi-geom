@@ -11,7 +11,9 @@
 #include <games/xiangqi.hpp>              // embedded_10x10, palace_black, palace_red
 #include <ludi/geom/bit_board.hpp>        // bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
 #include <ludi/geom/compass.hpp>          // compass
+#include <ludi/geom/compass_set.hpp>      // compass_set
 #include <ludi/geom/embedding.hpp>        // embedding, least
+#include <ludi/geom/fold.hpp>             // for_each
 #include <ludi/geom/index.hpp>            // index
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
 #include <ludi/geom/padded.hpp>           // padded
@@ -299,6 +301,39 @@ BOOST_AUTO_TEST_CASE(RanksAndFilesCoverTheBoard)
         static_assert(ranks_and_files_cover_the_board<chess::embedded_10x12>());
         static_assert(ranks_and_files_cover_the_board<embedding(stratego::classic, padded{.right = 1})>());
         BOOST_CHECK(true);
+}
+
+// The rays of a set are the union of its members' rays, and cut at their blockers they are a slide through the empty
+// squares on each ray, each ray's first blocker included.
+template<embedding E, compass_set Ds>
+constexpr auto set_rays_are_unions(bit_board<E> const& empty)
+{
+        return std::ranges::all_of(squares<E>(), [&](ludi::geom::index<E> i) -> bool {
+                auto const from = single<E>(static_cast<square>(i));
+                auto rays       = bit_board<E>{};
+                auto cut        = bit_board<E>{};
+                for_each<Ds>([&](auto d) -> void {
+                        rays |= ray<d()>(i);
+                        auto const passed = slide<d()>(step<d()>(from) & empty, empty);
+                        cut |= (passed | step<d()>(passed | from)) & ray<d()>(i);
+                });
+                return ray<Ds>(i) == rays and ray<Ds>(i, empty) == cut;
+        });
+}
+
+BOOST_AUTO_TEST_CASE(SetRaysAreUnionsCutAtTheirBlockers)
+{
+        constexpr auto e         = least(draughts::international, padded{.right = 1});
+        constexpr auto diagonals = compass_set{compass::NE, compass::SE, compass::SW, compass::NW};
+        constexpr auto crowded   = squares<e>() - squares<e>(rect("a5", "j6"));
+        // Checked at run time: the four boards' rays take clang more constexpr steps than it allows.
+        BOOST_CHECK((set_rays_are_unions<e, diagonals>(squares<e>())));
+        BOOST_CHECK((set_rays_are_unions<e, diagonals>(bit_board<e>{})));
+        BOOST_CHECK((set_rays_are_unions<e, diagonals>(squares<e>() - crowded)));
+        BOOST_CHECK((set_rays_are_unions<e, compass_set{compass::N, compass::W}>(crowded)));
+        constexpr auto c         = chess::embedded_8x8;
+        constexpr auto two_ranks = squares<c>() - rank<c>(1) - rank<c>(6);
+        BOOST_CHECK((set_rays_are_unions<c, compass_set{compass::N, compass::E, compass::S, compass::W}>(two_ranks)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
