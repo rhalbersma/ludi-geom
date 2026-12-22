@@ -133,6 +133,31 @@ inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         return table;
 }();
 
+// The board's squares on each rank and on each file of its bounds, counted from the bounds' first rank and first file.
+template<embedding E>
+inline constexpr auto rank_sets = []->std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.rank)>
+{
+        auto table        = std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.rank)>{};
+        auto const offset = E.region.bounding_rect().offset.rank;
+        for (index<E> const i : bit_board<E>(square_set<E>)) {
+                table[static_cast<std::size_t>(static_cast<square>(i).rank - offset)].insert(i);
+        }
+        return table;
+}
+();
+
+template<embedding E>
+inline constexpr auto file_sets = []->std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.file)>
+{
+        auto table        = std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.file)>{};
+        auto const offset = E.region.bounding_rect().offset.file;
+        for (index<E> const i : bit_board<E>(square_set<E>)) {
+                table[static_cast<std::size_t>(static_cast<square>(i).file - offset)].insert(i);
+        }
+        return table;
+}
+();
+
 } // namespace ludi::geom::detail
 
 #endif // LUDI_GEOM_DETAIL_BIT_BOARD_HPP
