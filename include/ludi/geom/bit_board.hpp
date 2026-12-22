@@ -102,12 +102,13 @@ template<compass D, bit_board_type B>
         return flood;
 }
 
-// The squares from which a hop along D passes over a member of over and lands on a member of onto.
+// The squares from which a hop along D passes over a member of over and lands on a member of onto. Two single steps
+// rather than one double step: a board padded by one column wraps on a double step, which would need its edge masked.
 template<compass D, bit_board_type B>
 [[nodiscard]] constexpr auto hop_from(B const& over, B const& onto) noexcept
         -> B
 {
-        return step<D, -1>(over) & step<D, -2>(onto);
+        return step<D, -1>(over & step<D, -1>(onto));
 }
 
 // The members of over that a hop along D passes over to land on a member of onto.
