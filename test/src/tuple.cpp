@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <ludi/geom/tuple.hpp>      // any_of_all, bool_c, int_c, remove_if, transform_to_array, tuple_c
+#include <ludi/geom/tuple.hpp>      // any_of_all, bool_c, find, int_c, remove_if, transform_to_array, tuple_c
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <array>                    // array
 #include <bitset>                   // bitset
@@ -101,6 +101,17 @@ BOOST_AUTO_TEST_CASE(TransformToArrayRejectsResultsOfDifferentTypes)
         constexpr auto transform = [](auto t, auto f) -> decltype(transform_to_array(t, f)) { return transform_to_array(t, f); };
         static_assert(not std::is_invocable_v<decltype(transform), decltype(tuple_c<int, 1, 2>), decltype(identity)>);
         static_assert(std::is_invocable_v<decltype(transform), decltype(tuple_c<int, 1, 2>), decltype(value_of)>);
+        BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(FindGivesThePositionOfTheFirstEqualElement)
+{
+        constexpr auto tup = tuple_c<int, 4, 7, 7, 1>;
+        static_assert(find(tup, 4) == 0);
+        static_assert(find(tup, 7) == 1);
+        static_assert(find(tup, 1) == 3);
+        static_assert(find(tup, 5) == 4);
+        static_assert(find(std::tuple{}, 5) == 0);
         BOOST_CHECK(true);
 }
 

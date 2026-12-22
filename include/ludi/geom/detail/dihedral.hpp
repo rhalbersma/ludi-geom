@@ -6,13 +6,14 @@
 #ifndef LUDI_GEOM_DETAIL_DIHEDRAL_HPP
 #define LUDI_GEOM_DETAIL_DIHEDRAL_HPP
 
-#include <ludi/geom/detail/rect.hpp>   // rect
-#include <ludi/geom/detail/square.hpp> // square
-#include <ludi/geom/detail/vector.hpp> // vector
-#include <algorithm>                   // min
-#include <array>                       // array
-#include <cstdint>                     // uint8_t
-#include <utility>                     // to_underlying
+#include <ludi/geom/detail/compass.hpp> // compass, compass_points
+#include <ludi/geom/detail/rect.hpp>    // rect
+#include <ludi/geom/detail/square.hpp>  // square
+#include <ludi/geom/detail/vector.hpp>  // vector
+#include <algorithm>                    // min
+#include <array>                        // array
+#include <cstdint>                      // uint8_t
+#include <utility>                      // to_underlying
 
 namespace ludi {
 
@@ -52,6 +53,30 @@ inline constexpr auto dihedral_elements = 8UZ;
 }
 
 // Whether the symmetry turns files into ranks, so that a width becomes a height.
+// The compass point a symmetry turns a compass point into, as it turns the step one square along it.
+[[nodiscard]] constexpr auto apply(dihedral d, compass c) noexcept
+        -> compass
+{
+        static constexpr auto steps = std::array<vector, compass_points>{
+                {
+                        {.file = 0, .rank = 1},   // N
+                        {.file = 1, .rank = 1},   // NE
+                        {.file = 1, .rank = 0},   // E
+                        {.file = 1, .rank = -1},  // SE
+                        {.file = 0, .rank = -1},  // S
+                        {.file = -1, .rank = -1}, // SW
+                        {.file = -1, .rank = 0},  // W
+                        {.file = -1, .rank = 1},  // NW
+                },
+        };
+        auto const image = apply(d, steps[std::to_underlying(c)]);
+        auto point       = 0UZ;
+        while (steps[point] != image) {
+                ++point;
+        }
+        return static_cast<compass>(point);
+}
+
 [[nodiscard]] constexpr auto transposes(dihedral d) noexcept
         -> bool
 {

@@ -6,6 +6,7 @@
 #ifndef LUDI_GEOM_TUPLE_HPP
 #define LUDI_GEOM_TUPLE_HPP
 
+#include <algorithm>   // ranges::find
 #include <array>       // array
 #include <concepts>    // invocable, same_as
 #include <functional>  // less
@@ -132,6 +133,17 @@ inline constexpr auto removes = [] -> bool {
                                 return {args};
                         }
                 }()...);
+        },
+                          tup);
+}
+
+// The position of the first element equal to value, or the tuple's size where none is.
+[[nodiscard]] constexpr auto find(auto tup, auto const& value) noexcept
+        -> int
+{
+        return std::apply([&](auto... args) {
+                auto const equal = std::array<bool, sizeof...(args)>{static_cast<bool>(args == value)...};
+                return static_cast<int>(std::ranges::find(equal, true) - equal.begin());
         },
                           tup);
 }
