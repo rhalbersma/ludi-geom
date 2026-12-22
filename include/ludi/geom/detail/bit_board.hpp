@@ -135,14 +135,18 @@ inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         return table;
 }();
 
-// The union of the rays along every member of Ds, by bit.
+// The union of the rays along every member of Ds, by bit, built by insertion as ray_sets is: MSVC cannot evaluate a
+// set's |= in a constant expression.
 template<embedding E, compass_set Ds>
 inline constexpr auto ray_union_sets = []->std::array<bit_board<E>, E.valid_size()>
 {
         auto table = std::array<bit_board<E>, E.valid_size()>{};
         for (auto const d : Ds) {
-                for (auto const n : std::views::iota(0UZ, E.valid_size())) {
-                        table[n] |= ray_sets<E>[std::to_underlying(d)][n];
+                for (index<E> const i : bit_board<E>(square_set<E>)) {
+                        auto& set = table[static_cast<std::size_t>(i) - first_index<E>];
+                        for (auto const n : rays<E>[std::to_underlying(d)][static_cast<std::size_t>(i)]) {
+                                set.insert(index<E>(n));
+                        }
                 }
         }
         return table;
