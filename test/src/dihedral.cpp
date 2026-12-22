@@ -3,6 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <ludi/geom/compass.hpp>    // compass, compass_points
 #include <ludi/geom/dihedral.hpp>   // apply, dihedral, inverse, transposes
 #include <ludi/geom/origin.hpp>     // origin, to_dihedral
 #include <ludi/geom/rect.hpp>       // rect
@@ -61,6 +62,26 @@ BOOST_AUTO_TEST_CASE(EachOriginMovesToTheBottomLeft)
         static_assert(apply(to_dihedral(origin::top_left), board, square{.file = 0, .rank = 9}) == square{.file = 0, .rank = 0});
         static_assert(apply(to_dihedral(origin::top_right), board, square{.file = 9, .rank = 9}) == square{.file = 0, .rank = 0});
         BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(ACompassPointTurnsAsItsStepDoes)
+{
+        static_assert(apply(dihedral::identity, compass::NE) == compass::NE);
+        static_assert(apply(dihedral::rotate90, compass::N) == compass::W);
+        static_assert(apply(dihedral::rotate180, compass::NE) == compass::SW);
+        static_assert(apply(dihedral::mirror_horizontal, compass::NE) == compass::NW);
+        static_assert(apply(dihedral::mirror_vertical, compass::NE) == compass::SE);
+        static_assert(apply(dihedral::mirror_diagonal, compass::N) == compass::E);
+        for (auto const n : std::views::iota(0UZ, compass_points)) {
+                auto const c = static_cast<compass>(n);
+                BOOST_CHECK(apply(dihedral::rotate180, c) == static_cast<compass>((n + (compass_points / 2)) % compass_points));
+                for (auto const a : d8) {
+                        BOOST_CHECK(apply(inverse(a), apply(a, c)) == c);
+                        for (auto const b : d8) {
+                                BOOST_CHECK(apply(a * b, c) == apply(a, apply(b, c)));
+                        }
+                }
+        }
 }
 
 BOOST_AUTO_TEST_SUITE_END()
