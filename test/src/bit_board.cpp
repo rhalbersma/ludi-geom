@@ -269,6 +269,35 @@ BOOST_AUTO_TEST_CASE(ZonesRanksAndFilesAreTheBoardsSquaresWithin)
         static_assert(squares<e>(rect("a10", "j10")) == rank<e>(9));
         static_assert(rank<e>(9).size() == 5 and file<e>(0).size() == 5);
         static_assert(squares<e>(rect("a1", "j4")).size() == 20);
+        static_assert(rank<e>(-1).empty() and rank<e>(10).empty() and file<e>(-1).empty() and file<e>(10).empty());
+        BOOST_CHECK(true);
+}
+
+// Every square lies on the rank and the file it names, and the ranks, as the files, cover the board.
+template<embedding E>
+constexpr auto ranks_and_files_cover_the_board()
+{
+        constexpr auto bounds = E.region.bounding_rect();
+        auto by_rank          = bit_board<E>{};
+        auto by_file          = bit_board<E>{};
+        for (auto const n : std::views::iota(0, bounds.extent.rank)) {
+                by_rank |= rank<E>(bounds.offset.rank + n);
+        }
+        for (auto const n : std::views::iota(0, bounds.extent.file)) {
+                by_file |= file<E>(bounds.offset.file + n);
+        }
+        return std::ranges::all_of(squares<E>(), [](ludi::geom::index<E> i) -> bool {
+                       auto const sq = static_cast<square>(i);
+                       return rank<E>(sq.rank).contains(i) and file<E>(sq.file).contains(i);
+               }) and
+               by_rank == squares<E>() and by_file == squares<E>();
+}
+
+BOOST_AUTO_TEST_CASE(RanksAndFilesCoverTheBoard)
+{
+        static_assert(ranks_and_files_cover_the_board<draughts::embedded_11x10>());
+        static_assert(ranks_and_files_cover_the_board<chess::embedded_10x12>());
+        static_assert(ranks_and_files_cover_the_board<embedding(stratego::classic, padded{.right = 1})>());
         BOOST_CHECK(true);
 }
 

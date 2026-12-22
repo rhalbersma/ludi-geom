@@ -6,7 +6,7 @@
 #ifndef LUDI_GEOM_BIT_BOARD_HPP
 #define LUDI_GEOM_BIT_BOARD_HPP
 
-#include <ludi/geom/detail/bit_board.hpp> // bit_board, embedding_of, first_index, index_embedding, ray_sets, square_set, stays, wraps
+#include <ludi/geom/detail/bit_board.hpp> // bit_board, embedding_of, first_index, index_embedding, file_sets, rank_sets, ray_sets, square_set, stays, wraps
 #include <ludi/geom/detail/compass.hpp>   // compass
 #include <ludi/geom/detail/embedding.hpp> // embedding
 #include <ludi/geom/detail/index.hpp>     // index
@@ -49,32 +49,22 @@ template<embedding E>
         return set;
 }
 
-// The board's squares on one rank, numbered as the board numbers its squares.
+// The board's squares on one rank, numbered as the board numbers its squares; none off the board's bounds.
 template<embedding E>
-[[nodiscard]] constexpr auto rank(int r)
+[[nodiscard]] constexpr auto rank(int r) noexcept
         -> bit_board<E>
 {
-        auto set = bit_board<E>{};
-        for (index<E> const i : squares<E>()) {
-                if (static_cast<square>(i).rank == r) {
-                        set.insert(i);
-                }
-        }
-        return set;
+        auto const n = r - E.region.bounding_rect().offset.rank;
+        return 0 <= n and n < E.region.bounding_rect().extent.rank ? detail::rank_sets<E>[static_cast<std::size_t>(n)] : bit_board<E>{};
 }
 
-// The board's squares on one file, numbered as the board numbers its squares.
+// The board's squares on one file, numbered as the board numbers its squares; none off the board's bounds.
 template<embedding E>
-[[nodiscard]] constexpr auto file(int f)
+[[nodiscard]] constexpr auto file(int f) noexcept
         -> bit_board<E>
 {
-        auto set = bit_board<E>{};
-        for (index<E> const i : squares<E>()) {
-                if (static_cast<square>(i).file == f) {
-                        set.insert(i);
-                }
-        }
-        return set;
+        auto const n = f - E.region.bounding_rect().offset.file;
+        return 0 <= n and n < E.region.bounding_rect().extent.file ? detail::file_sets<E>[static_cast<std::size_t>(n)] : bit_board<E>{};
 }
 
 // The squares whose N steps along D leave the board.

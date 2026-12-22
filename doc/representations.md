@@ -547,6 +547,9 @@ In v0.6.0:
   its headers' path.
 - The tuple algorithms, `tuple_c` with `for_each`, `remove_if`, `find` and the rest, are gone. No library uses them:
   dctl holds its directions as a value, and folds over its elements.
+- `index<E>` holds the narrowest unsigned type that counts its grid's places, a byte for every board in the catalogue, so
+  a game stores its moves' squares as indices.
+- `rank` and `file` look their sets up in tables, as `ray` does, and are empty off the board's bounds.
 
 The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
 ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,

@@ -11,8 +11,10 @@
 #include <ludi/geom/padded.hpp>           // padded
 #include <ludi/geom/square.hpp>           // square
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
-#include <concepts>                       // convertible_to, regular
+#include <concepts>                       // convertible_to, regular, same_as
 #include <cstddef>                        // size_t
+#include <cstdint>                        // uint16_t, uint32_t, uint8_t
+#include <limits>                         // numeric_limits
 #include <ranges>                         // iota
 
 using namespace ludi::geom;
@@ -20,8 +22,9 @@ using namespace games;
 
 BOOST_AUTO_TEST_SUITE(Index)
 
-constexpr auto e11 = draughts::embedded_11x10;
-constexpr auto e13 = draughts::embedded_13x10;
+constexpr auto e11        = draughts::embedded_11x10;
+constexpr auto e13        = draughts::embedded_13x10;
+constexpr auto stratego_e = embedding(stratego::classic, padded{.right = 1});
 
 // Each embedding has its own index type, which no number or square converts to by accident.
 static_assert(std::regular<ludi::geom::index<e11>> and std::totally_ordered<ludi::geom::index<e11>>);
@@ -37,6 +40,13 @@ BOOST_AUTO_TEST_CASE(SquaresAndIndicesConvertOnPurpose)
                 BOOST_CHECK(ludi::geom::index<e11>(static_cast<square>(ludi::geom::index<e11>(n))) == ludi::geom::index<e11>(n));
         }
 }
+
+// An index takes no more room than its grid's places need.
+static_assert(sizeof(ludi::geom::index<e11>) == 1 and sizeof(ludi::geom::index<stratego_e>) == 1);
+static_assert(std::same_as<detail::uint_below<256>, std::uint8_t> and std::same_as<detail::uint_below<257>, std::uint16_t>);
+static_assert(std::same_as<detail::uint_below<65537>, std::uint32_t>);
+// The widest grid a size_t counts needs a size_t: 64 bits on most targets, 32 on wasm32.
+static_assert(sizeof(detail::uint_below<std::numeric_limits<std::size_t>::max()>) == sizeof(std::size_t));
 
 BOOST_AUTO_TEST_CASE(IndicesOrderAsTheirNumbers)
 {

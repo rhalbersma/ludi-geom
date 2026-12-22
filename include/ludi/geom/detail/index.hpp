@@ -10,26 +10,39 @@
 #include <ludi/geom/detail/square.hpp>    // square
 #include <compare>                        // strong_ordering
 #include <cstddef>                        // size_t
+#include <cstdint>                        // uint16_t, uint32_t, uint64_t, uint8_t
+#include <limits>                         // numeric_limits
+#include <type_traits>                    // conditional_t
 
 namespace ludi::geom {
+namespace detail {
+
+// The narrowest unsigned type that holds every number below N.
+template<std::size_t N>
+using uint_below = std::conditional_t<
+        N - 1 <= std::numeric_limits<std::uint8_t>::max(), std::uint8_t,
+        std::conditional_t<N - 1 <= std::numeric_limits<std::uint16_t>::max(), std::uint16_t, std::conditional_t<N - 1 <= std::numeric_limits<std::uint32_t>::max(), std::uint32_t, std::uint64_t>>>;
+
+} // namespace detail
 
 // A place of one embedding's padded grid, so that an index of one board keys no table of another.
 template<embedding E>
 class index
 {
-        std::size_t m_value = 0;
+        // As narrow as the grid allows, so that a game stores its moves' squares in a byte each.
+        detail::uint_below<E.size()> m_value = 0;
 
 public:
         index() = default;
 
         // The index of the place numbered i, which is less than E.size().
         constexpr explicit index(std::size_t i) noexcept
-                : m_value(i)
+                : m_value(static_cast<detail::uint_below<E.size()>>(i))
         {}
 
         // The index of a place of E's padded grid of the colour played.
         constexpr explicit index(square sq) noexcept
-                : m_value(E[sq])
+                : m_value(static_cast<detail::uint_below<E.size()>>(E[sq]))
         {}
 
         [[nodiscard]] friend auto operator==(index, index) -> bool                  = default;
