@@ -79,15 +79,17 @@ template<embedding E, compass D, int N = 1>
 }
 
 // Every member N steps along D, as one shift; where the padding is too narrow for the step, the edge is masked first.
+// The stride is a constexpr variable because Clang otherwise computes it on every call.
 template<compass D, int N = 1, bit_board_type B>
 [[nodiscard]] constexpr auto step(B b) noexcept
         -> B
 {
-        constexpr auto E = detail::embedding_of<B>;
+        constexpr auto E      = detail::embedding_of<B>;
+        constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
         if constexpr (detail::wraps<E, D, N>) {
                 b &= detail::stays<E, D, N>;
         }
-        return xstd::shl(b, static_cast<std::ptrdiff_t>(N) * E.stride(D));
+        return xstd::shl(b, stride);
 }
 
 // The squares the generators slide to along D through empty squares, the generators included, as an occluded fill.
@@ -132,7 +134,8 @@ template<compass D, bit_board_type B>
 [[nodiscard]] constexpr auto nearest(B const& b) noexcept
         -> index<detail::embedding_of<B>>
 {
-        return detail::embedding_of<B>.stride(D) > 0 ? b.front() : b.back();
+        constexpr auto is_ascending = detail::embedding_of<B>.stride(D) > 0;
+        return is_ascending ? b.front() : b.back();
 }
 
 // The farthest member along D, of a set that is not empty.
@@ -140,7 +143,8 @@ template<compass D, bit_board_type B>
 [[nodiscard]] constexpr auto farthest(B const& b) noexcept
         -> index<detail::embedding_of<B>>
 {
-        return detail::embedding_of<B>.stride(D) > 0 ? b.back() : b.front();
+        constexpr auto is_ascending = detail::embedding_of<B>.stride(D) > 0;
+        return is_ascending ? b.back() : b.front();
 }
 
 // The squares a slider passes along every member of Ds from a square of the board, on an empty board.
