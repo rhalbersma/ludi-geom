@@ -7,6 +7,7 @@
 #define LUDI_GEOM_DETAIL_BIT_BOARD_HPP
 
 #include <ludi/geom/detail/compass.hpp>            // compass, compass_points
+#include <ludi/geom/detail/compass_set.hpp>        // compass_set
 #include <ludi/geom/detail/embedding.hpp>          // embedding
 #include <ludi/geom/detail/index.hpp>              // index
 #include <ludi/geom/detail/ray.hpp>                // rays
@@ -19,6 +20,7 @@
 #include <cstddef>                                 // ptrdiff_t, size_t
 #include <limits>                                  // numeric_limits
 #include <ranges>                                  // iota, range_value_t
+#include <utility>                                 // to_underlying
 
 namespace ludi::geom::detail {
 
@@ -132,6 +134,24 @@ inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         }
         return table;
 }();
+
+// The union of the rays along every member of Ds, by bit, built by insertion as ray_sets is: MSVC cannot evaluate a
+// set's |= in a constant expression.
+template<embedding E, compass_set Ds>
+inline constexpr auto ray_union_sets = []->std::array<bit_board<E>, E.valid_size()>
+{
+        auto table = std::array<bit_board<E>, E.valid_size()>{};
+        for (auto const d : Ds) {
+                for (index<E> const i : bit_board<E>(square_set<E>)) {
+                        auto& set = table[static_cast<std::size_t>(i) - first_index<E>];
+                        for (auto const n : rays<E>[std::to_underlying(d)][static_cast<std::size_t>(i)]) {
+                                set.insert(index<E>(n));
+                        }
+                }
+        }
+        return table;
+}
+();
 
 // The board's squares on each rank and on each file of its bounds, counted from the bounds' first rank and first file.
 template<embedding E>

@@ -41,9 +41,9 @@ file(
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/header_self_sufficiency)
 
 foreach(h ${public_headers})
-    # The bit_board headers belong to their own target, built only with LUDI_GEOM_BIT_BOARD.
-    string(FIND ${h} "bit_board" bit_board_position)
-    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ludi::bit_board)
+    # The bit_board and fold headers belong to their own target, built only with LUDI_GEOM_BIT_BOARD.
+    string(REGEX MATCH "bit_board|fold" bit_board_header ${h})
+    if(bit_board_header AND NOT TARGET ludi::bit_board)
         continue()
     endif()
     string(REPLACE "/" "." header_test_id ${h})
@@ -62,7 +62,7 @@ foreach(h ${public_headers})
     target_link_libraries(
         header.${header_test_id} PRIVATE
         ludi::geom
-        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:ludi::bit_board>
+        $<$<BOOL:${bit_board_header}>:ludi::bit_board>
         ludi_geom_test_options
     )
     add_test(NAME header.${header_test_id} COMMAND header.${header_test_id})
@@ -91,8 +91,8 @@ foreach(t ${targets})
     string(REPLACE "/" "." target_id ${target_path}/${target_name_we})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
-    string(FIND ${t} "bit_board" bit_board_position)
-    if(NOT bit_board_position EQUAL -1 AND NOT TARGET ludi::bit_board)
+    string(REGEX MATCH "bit_board|fold" bit_board_test ${t})
+    if(bit_board_test AND NOT TARGET ludi::bit_board)
         continue()
     endif()
 
@@ -101,7 +101,7 @@ foreach(t ${targets})
     target_link_libraries(
         ${target_id} PRIVATE
         ludi::geom
-        $<$<NOT:$<EQUAL:${bit_board_position},-1>>:ludi::bit_board>
+        $<$<BOOL:${bit_board_test}>:ludi::bit_board>
         Boost::unit_test_framework
         ludi_geom_test_options
     )

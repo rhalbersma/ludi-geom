@@ -6,16 +6,19 @@
 #ifndef LUDI_GEOM_BIT_BOARD_HPP
 #define LUDI_GEOM_BIT_BOARD_HPP
 
-#include <ludi/geom/detail/bit_board.hpp> // bit_board, embedding_of, first_index, index_embedding, file_sets, rank_sets, ray_sets, square_set, stays, wraps
-#include <ludi/geom/detail/compass.hpp>   // compass
-#include <ludi/geom/detail/embedding.hpp> // embedding
-#include <ludi/geom/detail/index.hpp>     // index
-#include <ludi/geom/detail/rect.hpp>      // rect
-#include <ludi/geom/detail/square.hpp>    // square
-#include <xstd/bits/bit/shl.hpp>          // shl
-#include <concepts>                       // same_as
-#include <cstddef>                        // ptrdiff_t, size_t
-#include <utility>                        // to_underlying
+#include <ludi/geom/detail/bit_board.hpp>         // bit_board, embedding_of, file_sets, first_index, index_embedding, rank_sets, ray_sets, ray_union_sets, square_set, stays, wraps
+#include <ludi/geom/detail/compass.hpp>           // compass
+#include <ludi/geom/detail/compass_set.hpp>       // compass_set
+#include <ludi/geom/detail/embedding.hpp>         // embedding
+#include <ludi/geom/detail/fold.hpp>              // fold_or
+#include <ludi/geom/detail/index.hpp>             // index
+#include <ludi/geom/detail/rect.hpp>              // rect
+#include <ludi/geom/detail/square.hpp>            // square
+#include <xstd/bits/bit/shl.hpp>                  // shl
+#include <xstd/misc/attributes/always_inline.hpp> // XSTD_ALWAYS_INLINE
+#include <concepts>                               // same_as
+#include <cstddef>                                // ptrdiff_t, size_t
+#include <utility>                                // to_underlying
 
 namespace ludi::geom {
 
@@ -99,12 +102,13 @@ template<compass D, bit_board_type B>
         return flood;
 }
 
-// The squares from which a hop along D passes over a member of over and lands on a member of onto.
+// The squares from which a hop along D passes over a member of over and lands on a member of onto. Two single steps
+// rather than one double step: a board padded by one column wraps on a double step, which would need its edge masked.
 template<compass D, bit_board_type B>
 [[nodiscard]] constexpr auto hop_from(B const& over, B const& onto) noexcept
         -> B
 {
-        return step<D, -1>(over) & step<D, -2>(onto);
+        return step<D, -1>(over & step<D, -1>(onto));
 }
 
 // The members of over that a hop along D passes over to land on a member of onto.
@@ -137,6 +141,28 @@ template<compass D, bit_board_type B>
         -> index<detail::embedding_of<B>>
 {
         return detail::embedding_of<B>.stride(D) > 0 ? b.back() : b.front();
+}
+
+// The squares a slider passes along every member of Ds from a square of the board, on an empty board.
+template<compass_set Ds, embedding E>
+[[nodiscard]] constexpr auto ray(index<E> i) noexcept
+        -> bit_board<E> const&
+{
+        return detail::ray_union_sets<E, Ds>[static_cast<std::size_t>(i) - detail::first_index<E>];
+}
+
+// The squares a slider passes along every member of Ds from a square of the board up to the first on each ray that is
+// not empty, that one included. The shadow a blocker casts is its own ray, which lies within the union, so one xor of
+// the union with every shadow cuts all the rays at once: cheaper than cutting each ray in turn, which dctl measured.
+// https://www.chessprogramming.org/Classical_Approach
+template<compass_set Ds, embedding E>
+[[XSTD_ALWAYS_INLINE, nodiscard]] constexpr auto ray(index<E> i, bit_board<E> const& empty) noexcept
+        -> bit_board<E>
+{
+        return ray<Ds>(i) ^ fold_or<Ds>([&](auto d) -> bit_board<E> {
+                       auto const blockers = ray<d()>(i) - empty;
+                       return blockers.empty() ? blockers : ray<d()>(nearest<d()>(blockers));
+               });
 }
 
 } // namespace ludi::geom

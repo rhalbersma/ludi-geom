@@ -42,9 +42,11 @@ target_sources(
     FILES
         include/ludi/geom/board.hpp
         include/ludi/geom/compass.hpp
+        include/ludi/geom/compass_set.hpp
         include/ludi/geom/detail/align_up.hpp
         include/ludi/geom/detail/board.hpp
         include/ludi/geom/detail/compass.hpp
+        include/ludi/geom/detail/compass_set.hpp
         include/ludi/geom/detail/decimal.hpp
         include/ludi/geom/detail/dihedral.hpp
         include/ludi/geom/detail/embedding.hpp
@@ -138,6 +140,8 @@ if(LUDI_GEOM_BIT_BOARD)
         FILES
             include/ludi/geom/bit_board.hpp
             include/ludi/geom/detail/bit_board.hpp
+            include/ludi/geom/detail/fold.hpp
+            include/ludi/geom/fold.hpp
     )
 endif()
 
