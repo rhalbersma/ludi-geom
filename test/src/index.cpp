@@ -10,6 +10,8 @@
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
 #include <ludi/geom/padded.hpp>           // padded
 #include <ludi/geom/square.hpp>           // square
+#include <boost/hash2/fnv1a.hpp>          // fnv1a_64
+#include <boost/hash2/hash_append.hpp>    // hash_append
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <concepts>                       // convertible_to, regular, same_as
 #include <cstddef>                        // size_t
@@ -60,6 +62,17 @@ BOOST_AUTO_TEST_CASE(ALakesIndexNamesTheLake)
         constexpr auto lake = from_algebraic("c5");
         static_assert(static_cast<square>(ludi::geom::index<e>(lake)) == lake and not e.contains(static_cast<std::size_t>(ludi::geom::index<e>(lake))));
         BOOST_CHECK(true);
+}
+
+BOOST_AUTO_TEST_CASE(AnIndexHashesAsItsNumber)
+{
+        auto const hash = [](auto const& v) {
+                auto h = boost::hash2::fnv1a_64();
+                boost::hash2::hash_append(h, {}, v);
+                return h.result();
+        };
+        BOOST_CHECK(hash(ludi::geom::index<e11>(3UZ)) == hash(std::uint8_t{3}));
+        BOOST_CHECK(hash(ludi::geom::index<e11>(3UZ)) != hash(ludi::geom::index<e11>(4UZ)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
