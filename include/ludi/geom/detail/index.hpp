@@ -14,6 +14,13 @@
 #include <limits>                         // numeric_limits
 #include <type_traits>                    // conditional_t
 
+// Boost.Hash2's tag, declared rather than included, so that a hook for it adds no dependency.
+namespace boost::hash2 {
+
+struct hash_append_tag;
+
+} // namespace boost::hash2
+
 namespace ludi::geom {
 namespace detail {
 
@@ -57,6 +64,14 @@ public:
         [[nodiscard]] constexpr explicit operator square() const noexcept
         {
                 return E[m_value];
+        }
+
+        // Hash2's hook, found by ADL: an index hashes as its number.
+        template<class Provider, class Hash, class Flavor>
+        friend constexpr auto tag_invoke(boost::hash2::hash_append_tag const& /* tag */, Provider const& pr, Hash& h, Flavor const& f, index const* v) noexcept
+                -> void
+        {
+                pr.hash_append(h, f, v->m_value);
         }
 };
 

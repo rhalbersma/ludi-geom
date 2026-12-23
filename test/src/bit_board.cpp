@@ -19,9 +19,13 @@
 #include <ludi/geom/padded.hpp>           // padded
 #include <ludi/geom/rect.hpp>             // rect
 #include <ludi/geom/square.hpp>           // operator+, square
+#include <xstd/bits/bit_set/hash.hpp>     // IWYU pragma: keep; tag_invoke
+#include <boost/hash2/fnv1a.hpp>          // fnv1a_64
+#include <boost/hash2/hash_append.hpp>    // hash_append
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <algorithm>                      // all_of
 #include <ranges>                         // iota
+#include <set>                            // set
 
 using namespace ludi::geom;
 using namespace games;
@@ -334,6 +338,21 @@ BOOST_AUTO_TEST_CASE(SetRaysAreUnionsCutAtTheirBlockers)
         constexpr auto c         = chess::embedded_8x8;
         constexpr auto two_ranks = squares<c>() - rank<c>(1) - rank<c>(6);
         BOOST_CHECK((set_rays_are_unions<c, compass_set{compass::N, compass::E, compass::S, compass::W}>(two_ranks)));
+}
+
+BOOST_AUTO_TEST_CASE(ABitBoardHashesAsItsIndices)
+{
+        constexpr auto e = draughts::embedded_11x10;
+        auto const hash  = [](auto const& v) {
+                auto h = boost::hash2::fnv1a_64();
+                boost::hash2::hash_append(h, {}, v);
+                return h.result();
+        };
+        auto const a1   = from_algebraic("a1");
+        auto const c1   = from_algebraic("c1");
+        auto const keys = std::set{ludi::geom::index<e>(a1), ludi::geom::index<e>(c1)};
+        BOOST_CHECK(hash(single<e>(a1) | single<e>(c1)) == hash(keys));
+        BOOST_CHECK(hash(single<e>(a1)) != hash(single<e>(c1)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
