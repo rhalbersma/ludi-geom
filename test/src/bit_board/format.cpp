@@ -67,8 +67,8 @@ BOOST_AUTO_TEST_CASE(AMemberInThePaddingShows)
 
 BOOST_AUTO_TEST_CASE(ABitBoardTakesNoSpec)
 {
-        auto const b = squares<chess::embedded_8x8>();
-        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:d}", std::make_format_args(b))), std::format_error);
+        auto const bb = squares<chess::embedded_8x8>();
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:d}", std::make_format_args(bb))), std::format_error);
 }
 
 // A parse context may end without the closing brace, as one handed straight to parse does.

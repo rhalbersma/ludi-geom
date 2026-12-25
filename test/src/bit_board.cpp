@@ -37,9 +37,9 @@ BOOST_AUTO_TEST_SUITE(BitBoard)
 template<embedding E>
 constexpr auto single(square sq)
 {
-        auto set = bit_board<E>{};
-        set |= ludi::geom::index<E>(sq);
-        return set;
+        auto bb = bit_board<E>{};
+        bb |= ludi::geom::index<E>(sq);
+        return bb;
 }
 
 // Stepping one square as a set lands on the square N steps reach, or on no square at all past the edge.
@@ -49,8 +49,8 @@ constexpr auto steps_as_squares()
         return std::ranges::all_of(squares<E>(), [](ludi::geom::index<E> i) -> bool {
                 auto const from = static_cast<square>(i);
                 auto const to   = from + (N * E.direction(D));
-                auto const set  = step<D, N>(single<E>(from)) & squares<E>();
-                return E.contains(to) ? set == single<E>(to) : set.empty();
+                auto const bb   = step<D, N>(single<E>(from)) & squares<E>();
+                return E.contains(to) ? bb == single<E>(to) : bb.empty();
         });
 }
 
@@ -93,27 +93,27 @@ constexpr auto rays_everywhere()
 template<embedding E>
 constexpr auto gaps(square centre)
 {
-        auto set         = bit_board<E>{};
+        auto bb          = bit_board<E>{};
         auto const frame = E.region.bounding_rect();
         for (auto const n : std::views::iota(0UZ, frame.size())) {
                 if (auto const sq = frame[n]; not E.contains(sq) and sq != centre) {
-                        set |= ludi::geom::index<E>(sq);
+                        bb |= ludi::geom::index<E>(sq);
                 }
         }
-        return set;
+        return bb;
 }
 
 // The squares whose file plus rank has this parity.
 template<embedding E>
 constexpr auto colour(int parity)
 {
-        auto set = bit_board<E>{};
+        auto bb = bit_board<E>{};
         for (ludi::geom::index<E> const i : squares<E>()) {
                 if (auto const sq = static_cast<square>(i); (sq.file + sq.rank) % 2 == parity) {
-                        set |= i;
+                        bb |= i;
                 }
         }
-        return set;
+        return bb;
 }
 
 // The pairs of points one step along D apart, passing the gaps between them.
@@ -357,10 +357,10 @@ BOOST_AUTO_TEST_CASE(ABitBoardHashesAsItsBits)
 }
 
 template<class B>
-concept has_a_bare_shift = requires (B b) { b << 1; } or requires (B b) { b >> 1; } or requires (B b) { b <<= 1; } or requires (B b) { b >>= 1; };
+concept has_a_bare_shift = requires (B bb) { bb << 1; } or requires (B bb) { bb >> 1; } or requires (B bb) { bb <<= 1; } or requires (B bb) { bb >>= 1; };
 
 template<embedding E>
-constexpr auto deduces(bit_board<E> const& /* b */)
+constexpr auto deduces(bit_board<E> const& /* bb */)
 {
         return true;
 }

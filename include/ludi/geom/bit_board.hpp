@@ -33,13 +33,13 @@ template<embedding E>
 [[nodiscard]] constexpr auto squares(rect zone)
         -> bit_board<E>
 {
-        auto set = bit_board<E>{};
+        auto bb = bit_board<E>{};
         for (index<E> const i : squares<E>()) {
                 if (zone.contains(static_cast<square>(i))) {
-                        set |= i;
+                        bb |= i;
                 }
         }
-        return set;
+        return bb;
 }
 
 // The board's squares on one rank, numbered as the board numbers its squares; none off the board's bounds.
@@ -71,14 +71,14 @@ template<embedding E, compass D, int N = 1>
 // Every member N steps along D, as one shift; where the padding is too narrow for the step, the edge is masked first.
 // The stride is a constexpr variable because Clang otherwise computes it on every call.
 template<compass D, int N = 1, embedding E>
-[[nodiscard]] constexpr auto step(bit_board<E> b) noexcept
+[[nodiscard]] constexpr auto step(bit_board<E> bb) noexcept
         -> bit_board<E>
 {
         constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
         if constexpr (detail::wraps<E, D, N>) {
-                b &= detail::stays<E, D, N>;
+                bb &= detail::stays<E, D, N>;
         }
-        return detail::bit_board_access::shift(b, stride);
+        return detail::bit_board_access::shift(bb, stride);
 }
 
 // The squares the generators slide to along D through empty squares, the generators included, as an occluded fill.
@@ -120,20 +120,20 @@ template<compass D, embedding E>
 
 // The nearest member along D, of a set that is not empty.
 template<compass D, embedding E>
-[[nodiscard]] constexpr auto nearest(bit_board<E> const& b) noexcept
+[[nodiscard]] constexpr auto nearest(bit_board<E> const& bb) noexcept
         -> index<E>
 {
         constexpr auto is_ascending = E.stride(D) > 0;
-        return is_ascending ? b.front() : b.back();
+        return is_ascending ? bb.front() : bb.back();
 }
 
 // The farthest member along D, of a set that is not empty.
 template<compass D, embedding E>
-[[nodiscard]] constexpr auto farthest(bit_board<E> const& b) noexcept
+[[nodiscard]] constexpr auto farthest(bit_board<E> const& bb) noexcept
         -> index<E>
 {
         constexpr auto is_ascending = E.stride(D) > 0;
-        return is_ascending ? b.back() : b.front();
+        return is_ascending ? bb.back() : bb.front();
 }
 
 // The squares a slider passes along every member of Ds from a square of the board, on an empty board.

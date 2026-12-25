@@ -33,10 +33,10 @@ struct std::formatter<ludi::geom::bit_board<E>>
                 return it;
         }
 
-        auto format(ludi::geom::bit_board<E> const& b, auto& ctx) const
+        auto format(ludi::geom::bit_board<E> const& bb, auto& ctx) const
         {
                 auto bounds = E.region.bounding_rect();
-                for (ludi::geom::index<E> const i : b) {
+                for (ludi::geom::index<E> const i : bb) {
                         auto const sq    = static_cast<ludi::geom::square>(i);
                         auto const last  = bounds.offset + bounds.extent;
                         auto const first = ludi::geom::square{.file = std::min(bounds.offset.file, sq.file), .rank = std::min(bounds.offset.rank, sq.rank)};
@@ -50,7 +50,7 @@ struct std::formatter<ludi::geom::bit_board<E>>
                                 cells[n] = '.';
                         }
                 }
-                for (ludi::geom::index<E> const i : b) {
+                for (ludi::geom::index<E> const i : bb) {
                         cells[bounds.index(static_cast<ludi::geom::square>(i))] = 'X';
                 }
 

@@ -312,7 +312,7 @@ indices, total under `unique`, without opening the index to arithmetic in genera
 ```cpp
 template<auto D, int N = 1> constexpr auto step(square sq) -> square;                    // geometry
 template<auto D, int N = 1> constexpr auto step(index<E> i) -> index<E>;                 // array engines
-template<auto D, int N = 1> constexpr auto step(bit_board<E> b) -> bit_board<E>;           // bitboard engines
+template<auto D, int N = 1> constexpr auto step(bit_board<E> bb) -> bit_board<E>;          // bitboard engines
 ```
 
 `D` is a `compass` point or a `vector`; `N` counts steps and may be negative. All three are one operation: add
@@ -332,8 +332,8 @@ file component. The choice is per step: on 10x12 a knight's leap is one shift, o
 
 The guarantees:
 
-- **The set rule.** `step<D, N>(b) & squares<E>` is exactly the set of squares `N` steps along `D` from a member of `b`.
-  A padded result may carry padding bits; any intersection with a set built from the board removes them.
+- **The set rule.** `step<D, N>(bb) & squares<E>` is exactly the set of squares `N` steps along `D` from a member of
+  `bb`. A padded result may carry padding bits; any intersection with a set built from the board removes them.
 - **The index rule.** `contains(E, step<D, N>(i))` holds exactly when the step stays on the board. On a padded or
   aligned embedding the result is a sentinel place; on an unpadded one it is a reserved index outside the board.
 - **Agreement.** Every level agrees with the geometric `step` on squares, which needs no embedding.

@@ -262,10 +262,10 @@ namespace ludi::geom::detail {
 struct bit_board_access
 {
         template<embedding E>
-        [[nodiscard]] static constexpr auto shift(bit_board<E> const& b, std::ptrdiff_t n) noexcept
+        [[nodiscard]] static constexpr auto shift(bit_board<E> const& bb, std::ptrdiff_t n) noexcept
                 -> bit_board<E>
         {
-                return bit_board<E>(xstd::shl(b.m_set, n));
+                return bit_board<E>(xstd::shl(bb.m_set, n));
         }
 };
 
@@ -273,13 +273,13 @@ struct bit_board_access
 template<embedding E>
 inline constexpr auto square_set = [] -> bit_board<E> {
         auto const bounds = E.region.bounding_rect();
-        auto set          = bit_board<E>{};
+        auto bb           = bit_board<E>{};
         for (auto const n : std::views::iota(0UZ, bounds.size())) {
                 if (auto const sq = bounds[n]; E.contains(sq)) {
-                        set |= index<E>(sq);
+                        bb |= index<E>(sq);
                 }
         }
-        return set;
+        return bb;
 }();
 
 // The squares whose N steps along D stay on the board.
@@ -287,13 +287,13 @@ template<embedding E, compass D, int N>
 [[nodiscard]] constexpr auto make_stays()
         -> bit_board<E>
 {
-        auto set = bit_board<E>{};
+        auto bb = bit_board<E>{};
         for (index<E> const i : bit_board<E>(square_set<E>)) {
                 if (E.contains(static_cast<square>(i) + (N * E.direction(D)))) {
-                        set |= i;
+                        bb |= i;
                 }
         }
-        return set;
+        return bb;
 }
 
 template<embedding E, compass D, int N>
@@ -325,9 +325,9 @@ inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         auto table = ray_set_table<E>{};
         for (auto const d : std::views::iota(0UZ, compass_points)) {
                 for (index<E> const i : bit_board<E>(square_set<E>)) {
-                        auto& set = table[d][static_cast<std::size_t>(i) - first_index<E>];
+                        auto& bb = table[d][static_cast<std::size_t>(i) - first_index<E>];
                         for (auto const n : rays<E>[d][static_cast<std::size_t>(i)]) {
-                                set |= index<E>(n);
+                                bb |= index<E>(n);
                         }
                 }
         }
@@ -342,9 +342,9 @@ inline constexpr auto ray_union_sets = []->std::array<bit_board<E>, E.valid_size
         auto table = std::array<bit_board<E>, E.valid_size()>{};
         for (auto const d : Ds) {
                 for (index<E> const i : bit_board<E>(square_set<E>)) {
-                        auto& set = table[static_cast<std::size_t>(i) - first_index<E>];
+                        auto& bb = table[static_cast<std::size_t>(i) - first_index<E>];
                         for (auto const n : rays<E>[std::to_underlying(d)][static_cast<std::size_t>(i)]) {
-                                set |= index<E>(n);
+                                bb |= index<E>(n);
                         }
                 }
         }
