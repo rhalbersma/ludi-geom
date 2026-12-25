@@ -16,7 +16,7 @@ BOOST_AUTO_TEST_SUITE(Label)
 
 BOOST_AUTO_TEST_CASE(EveryLabelSpecNamesALabel)
 {
-        for (auto const spec : {'a', 'b', 'd', 'o', 's'}) {
+        for (auto const spec : {'a', 'b', 'n', 'o', 's'}) {
                 BOOST_CHECK(detail::is_label_spec(spec));
                 BOOST_CHECK(not detail::label(draughts::nano, from_algebraic("a1"), spec).empty());
         }
@@ -24,8 +24,8 @@ BOOST_AUTO_TEST_CASE(EveryLabelSpecNamesALabel)
 
 BOOST_AUTO_TEST_CASE(ALetterOutsideTheLabelsIsNoSpec)
 {
-        BOOST_CHECK(not detail::is_label_spec('n'));
-        BOOST_CHECK_THROW(static_cast<void>(detail::label(draughts::nano, from_algebraic("a1"), 'n')), std::format_error);
+        BOOST_CHECK(not detail::is_label_spec('d'));
+        BOOST_CHECK_THROW(static_cast<void>(detail::label(draughts::nano, from_algebraic("a1"), 'd')), std::format_error);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

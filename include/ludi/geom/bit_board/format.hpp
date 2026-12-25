@@ -53,14 +53,14 @@ struct std::formatter<ludi::geom::overlay<E, N>>
         }
 };
 
-// A bit board renders as an overlay of itself alone, a member as X.
+// A bit board renders as one layer, a member as X.
 template<ludi::geom::embedding E>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, as for a board
 struct std::formatter<ludi::geom::bit_board<E>> : std::formatter<ludi::geom::overlay<E, 1>>
 {
         auto format(ludi::geom::bit_board<E> const& bb, auto& ctx) const
         {
-                return std::formatter<ludi::geom::overlay<E, 1>>::format(ludi::geom::overlay(ludi::geom::layer<E>{.squares = bb, .symbol = 'X'}), ctx);
+                return std::formatter<ludi::geom::overlay<E, 1>>::format(ludi::geom::layer(bb, 'X'), ctx);
         }
 };
 

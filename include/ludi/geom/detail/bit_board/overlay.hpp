@@ -9,69 +9,77 @@
 #include <ludi/geom/detail/bit_board.hpp> // bit_board
 #include <ludi/geom/detail/embedding.hpp> // embedding
 #include <ludi/geom/detail/square.hpp>    // square
-#include <algorithm>                      // find_if
+#include <algorithm>                      // copy
 #include <array>                          // array
 #include <cassert>                        // assert
-#include <concepts>                       // same_as
 #include <cstddef>                        // size_t
 
 namespace ludi::geom {
 
-// A set of squares and the symbol its members show as.
-template<embedding E>
-struct layer
-{
-        bit_board<E> squares;
-        char symbol;
-};
-
-// Disjoint sets of squares on one board, such as the men and kings of either side: at most one symbol to a square.
+// Sets of squares on one board, each with the symbol its members show as, such as the men and kings of either side, or a
+// king over the squares it attacks. layer makes one of a single set, and | lays its right over its left, so that the last
+// layer to hold a square is the one that shows.
 template<embedding E, std::size_t N>
 class overlay
 {
-        std::array<layer<E>, N> m_layers;
+        std::array<bit_board<E>, N> m_layers;
+        std::array<char, N> m_symbols;
+
+        template<embedding, std::size_t>
+        friend class overlay;
+
+        template<std::size_t M>
+        constexpr overlay(overlay<E, M> const& lhs, overlay<E, N - M> const& rhs) noexcept
+        {
+                std::ranges::copy(rhs.m_layers, std::ranges::copy(lhs.m_layers, m_layers.begin()).out);
+                std::ranges::copy(rhs.m_symbols, std::ranges::copy(lhs.m_symbols, m_symbols.begin()).out);
+        }
 
 public:
-        // The layers are disjoint: a square two of them hold would have two symbols.
-        template<std::same_as<layer<E>>... Layers>
-        constexpr explicit overlay(layer<E> const& first, Layers const&... rest) noexcept
-                : m_layers{first, rest...}
-        {
-                assert(is_disjoint());
-        }
+        constexpr overlay(bit_board<E> const& bb, char symbol) noexcept
+                requires (N == 1)
+                : m_layers{bb}
+                , m_symbols{symbol}
+        {}
 
         // The union of the layers' squares.
         [[nodiscard]] constexpr auto squares() const noexcept
                 -> bit_board<E>
         {
                 auto all = bit_board<E>();
-                for (auto const& l : m_layers) {
-                        all |= l.squares;
+                for (auto const& bb : m_layers) {
+                        all |= bb;
                 }
                 return all;
         }
 
-        // The symbol of the layer that holds sq, which one of them does.
+        // The symbol of the top layer among those that hold sq, which one of them does.
         [[nodiscard]] constexpr auto operator[](square<E> sq) const noexcept
                 -> char
         {
-                return std::ranges::find_if(m_layers, [&](layer<E> const& l) -> bool { return l.squares.contains(sq); })->symbol;
+                auto top = N - 1;
+                while (not m_layers[top].contains(sq)) {
+                        assert(top != 0);
+                        --top;
+                }
+                return m_symbols[top];
         }
 
-private:
-        [[nodiscard]] constexpr auto is_disjoint() const noexcept
-                -> bool
+        template<std::size_t M>
+        [[nodiscard]] constexpr auto operator|(overlay<E, M> const& rhs) const noexcept
+                -> overlay<E, N + M>
         {
-                auto total = 0UZ;
-                for (auto const& l : m_layers) {
-                        total += l.squares.size();
-                }
-                return total == squares().size();
+                return overlay<E, N + M>(*this, rhs);
         }
 };
 
-template<embedding E, class... Layers>
-overlay(layer<E>, Layers...) -> overlay<E, 1 + sizeof...(Layers)>;
+// A set of squares whose members show as the symbol.
+template<embedding E>
+[[nodiscard]] constexpr auto layer(bit_board<E> const& bb, char symbol) noexcept
+        -> overlay<E, 1>
+{
+        return {bb, symbol};
+}
 
 } // namespace ludi::geom
 

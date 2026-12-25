@@ -7,7 +7,7 @@
 #include <games/draughts.hpp>              // nano
 #include <ludi/geom/bit_board.hpp>         // bit_board, ray, squares, step
 #include <ludi/geom/bit_board/format.hpp>  // IWYU pragma: keep; formatter
-#include <ludi/geom/bit_board/overlay.hpp> // layer, overlay
+#include <ludi/geom/bit_board/overlay.hpp> // layer
 #include <ludi/geom/compass.hpp>           // compass
 #include <ludi/geom/compass_set.hpp>       // compass_set
 #include <ludi/geom/embedding.hpp>         // embedding
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE(AnOverlayPrintsEachLayerWithItsSymbol)
         constexpr auto white = squares<e>(rect("a1", "h2"));
         constexpr auto men   = squares<e>(rect("a2", "h2"));
         constexpr auto d8    = bit_board<e>(square<e>(from_algebraic("d8")));
-        constexpr auto o     = overlay(layer{.squares = men, .symbol = 'p'}, layer{.squares = white - men, .symbol = 'O'}, layer{.squares = d8, .symbol = 'k'});
+        constexpr auto o     = layer(men, 'p') | layer(white - men, 'O') | layer(d8, 'k');
         static_assert(o.squares() == (white | d8) and o[square<e>(from_algebraic("d8"))] == 'k');
         BOOST_CHECK_EQUAL(
                 std::format("{}", o),
@@ -85,6 +85,26 @@ BOOST_AUTO_TEST_CASE(AnOverlayPrintsEachLayerWithItsSymbol)
                 " . . . . . . . .\n"
                 " p p p p p p p p\n"
                 " O O O O O O O O\n"
+        );
+}
+
+// A rook over the squares it attacks: the last layer lies on top.
+BOOST_AUTO_TEST_CASE(ALaterLayerCoversAnEarlierOne)
+{
+        constexpr auto e     = chess::embedded_8x8;
+        constexpr auto lines = compass_set{compass::N, compass::E, compass::S, compass::W};
+        constexpr auto b2    = square<e>(from_algebraic("b2"));
+        constexpr auto zone  = layer(squares<e>(rect("a1", "c3")), '-');
+        BOOST_CHECK_EQUAL(
+                std::format("{}", zone | (layer(ray<lines>(b2), '+') | layer(bit_board<e>(b2), 'R'))),
+                " . + . . . . . .\n"
+                " . + . . . . . .\n"
+                " . + . . . . . .\n"
+                " . + . . . . . .\n"
+                " . + . . . . . .\n"
+                " - + - . . . . .\n"
+                " + R + + + + + +\n"
+                " - + - . . . . .\n"
         );
 }
 

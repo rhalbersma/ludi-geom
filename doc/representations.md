@@ -269,8 +269,9 @@ the set of all the board's squares. On a board that plays every square, `squares
 `<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its board, with whatever it holds in the padding.
 
 Both boards print as rows and columns that the embedding `E` gives, whatever they hold. What stands on a square is the
-content's own: an `X` or a dot for a bit, and for a `piece_board` the formatter of `P`. An `overlay` of disjoint bit
-boards gives each its symbol, which prints a position held as bit boards.
+content's own: an `X` or a dot for a bit, and for a `piece_board` the formatter of `P`. Bit boards
+lay over one another as layers, `layer(men, 'm') | layer(kings, 'K')`, each with its symbol and the last on top, which
+prints a position held as bit boards.
 
 `piece_board`, a mailbox in chess programming, pairs with `bit_board`: a piece per square where that has a bit. It is an
 array: a slot per place, the slots of padding and holes holding a sentinel the engine gives with `P`'s type. Reading

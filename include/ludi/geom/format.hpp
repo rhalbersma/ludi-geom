@@ -34,7 +34,7 @@ struct std::formatter<B>
                 if (it != ctx.end() and *it != '}') {
                         spec = *it++;
                         if (not ludi::geom::detail::is_label_spec(spec)) {
-                                throw std::format_error("a board's format spec is a, b, d or s");
+                                throw std::format_error("a board's format spec is a, b, n, o or s");
                         }
                 }
                 if (it != ctx.end() and *it != '}') {
@@ -65,7 +65,7 @@ struct std::formatter<ludi::geom::labelled<B>>
                 if (it != ctx.end() and *it != '}') {
                         spec = *it++;
                         if (not ludi::geom::detail::is_label_spec(spec)) {
-                                throw std::format_error("a labelled square's format spec is a, b, d or s");
+                                throw std::format_error("a labelled square's format spec is a, b, n, o or s");
                         }
                 }
                 if (it != ctx.end() and *it != '}') {
