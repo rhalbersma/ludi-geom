@@ -22,10 +22,11 @@
 #include <compare>                                 // strong_ordering
 #include <cstddef>                                 // ptrdiff_t, size_t
 #include <cstdint>                                 // uint8_t
+#include <iterator>                                // bidirectional_iterator_tag
 #include <limits>                                  // numeric_limits
 #include <ranges>                                  // iota
 #include <type_traits>                             // false_type
-#include <utility>                                 // to_underlying
+#include <utility>                                 // declval, to_underlying
 
 // Boost's trait, declared rather than included, so that specializing it adds no dependency.
 namespace boost::container_hash {
@@ -89,6 +90,105 @@ class bit_board
         friend struct detail::bit_board_access;
 
 public:
+        class reference;
+
+        // A position among the members, in ascending order.
+        class iterator
+        {
+                using base_type = decltype(std::declval<set_type const&>().begin());
+
+                base_type m_it{};
+
+                friend bit_board;
+                friend class bit_board::reference;
+
+                constexpr explicit iterator(base_type it) noexcept
+                        : m_it(it)
+                {}
+
+        public:
+                using iterator_category = std::bidirectional_iterator_tag;
+                using value_type        = square<E>;
+                using difference_type   = std::ptrdiff_t;
+                using pointer           = void;
+                using reference         = bit_board::reference;
+
+                iterator() = default;
+
+                [[nodiscard]] friend constexpr auto operator==(iterator lhs, iterator rhs) noexcept
+                        -> bool
+                {
+                        return lhs.m_it == rhs.m_it;
+                }
+
+                [[nodiscard]] constexpr auto operator*() const noexcept
+                        -> reference
+                {
+                        return reference(*this);
+                }
+
+                constexpr auto operator++() noexcept
+                        -> iterator&
+                {
+                        ++m_it;
+                        return *this;
+                }
+
+                constexpr auto operator++(int) noexcept
+                        -> iterator
+                {
+                        auto nrv = *this;
+                        ++*this;
+                        return nrv;
+                }
+
+                constexpr auto operator--() noexcept
+                        -> iterator&
+                {
+                        --m_it;
+                        return *this;
+                }
+
+                constexpr auto operator--(int) noexcept
+                        -> iterator
+                {
+                        auto nrv = *this;
+                        --*this;
+                        return nrv;
+                }
+        };
+
+        // The square at a position. It is a square by inheritance, not by conversion, so that a function template deduces
+        // E from it, and auto in a loop is as good as square<E>; & hands the iterator back, so the pair round-trips.
+        class reference : public square<E>
+        {
+                iterator m_it;
+
+                friend iterator;
+
+                constexpr explicit reference(iterator it) noexcept
+                        : square<E>(static_cast<square<E>>(*it.m_it))
+                        , m_it(it)
+                {}
+
+        public:
+                // A value, not a handle to rebind: copyable, never assignable, as a reference to a member of a set is.
+                reference(reference const&)                    = default;
+                auto operator=(reference const&) -> reference& = delete;
+
+                [[nodiscard]] constexpr auto operator&() const noexcept // NOLINT(google-runtime-operator): as xstd-bits' proxy does
+                        -> iterator
+                {
+                        return m_it;
+                }
+        };
+
+        using value_type      = square<E>;
+        using difference_type = std::ptrdiff_t;
+        using size_type       = std::size_t;
+        using const_reference = reference;
+        using const_iterator  = iterator;
+
         bit_board() = default;
 
         // The one square sq.
@@ -102,13 +202,15 @@ public:
 
         // The members in ascending order.
         [[nodiscard]] constexpr auto begin() const noexcept
+                -> iterator
         {
-                return m_set.begin();
+                return iterator(m_set.begin());
         }
 
         [[nodiscard]] constexpr auto end() const noexcept
+                -> iterator
         {
-                return m_set.end();
+                return iterator(m_set.end());
         }
 
         [[nodiscard]] constexpr auto empty() const noexcept
@@ -296,7 +398,7 @@ template<embedding E, compass D, int N>
         -> bit_board<E>
 {
         auto bb = bit_board<E>{};
-        for (square<E> const sq : bit_board<E>(square_set<E>)) {
+        for (auto const sq : bit_board<E>(square_set<E>)) {
                 if (E.contains(static_cast<point>(sq) + (N * E.direction(D)))) {
                         bb |= sq;
                 }
@@ -332,7 +434,7 @@ template<embedding E>
 inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         auto table = ray_set_table<E>{};
         for (auto const d : std::views::iota(0UZ, compass_points)) {
-                for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                for (auto const sq : bit_board<E>(square_set<E>)) {
                         auto& bb = table[d][static_cast<std::size_t>(sq) - first_index<E>];
                         for (auto const n : rays<E>[d][static_cast<std::size_t>(sq)]) {
                                 bb |= square<E>(n);
@@ -349,7 +451,7 @@ inline constexpr auto ray_union_sets = []->std::array<bit_board<E>, E.valid_size
 {
         auto table = std::array<bit_board<E>, E.valid_size()>{};
         for (auto const d : Ds) {
-                for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                for (auto const sq : bit_board<E>(square_set<E>)) {
                         auto& bb = table[static_cast<std::size_t>(sq) - first_index<E>];
                         for (auto const n : rays<E>[std::to_underlying(d)][static_cast<std::size_t>(sq)]) {
                                 bb |= square<E>(n);
@@ -366,7 +468,7 @@ inline constexpr auto rank_sets = []->std::array<bit_board<E>, static_cast<std::
 {
         auto table        = std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.rank)>{};
         auto const offset = E.region.bounding_rect().offset.rank;
-        for (square<E> const sq : bit_board<E>(square_set<E>)) {
+        for (auto const sq : bit_board<E>(square_set<E>)) {
                 table[static_cast<std::size_t>(static_cast<point>(sq).rank - offset)] |= sq;
         }
         return table;
@@ -378,7 +480,7 @@ inline constexpr auto file_sets = []->std::array<bit_board<E>, static_cast<std::
 {
         auto table        = std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.file)>{};
         auto const offset = E.region.bounding_rect().offset.file;
-        for (square<E> const sq : bit_board<E>(square_set<E>)) {
+        for (auto const sq : bit_board<E>(square_set<E>)) {
                 table[static_cast<std::size_t>(static_cast<point>(sq).file - offset)] |= sq;
         }
         return table;

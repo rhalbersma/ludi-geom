@@ -256,7 +256,8 @@ class piece_board;     // one P per square of E; every place that is not on the 
 A bit board holds an xstd-bits set, whose choice of storage it takes: one block of the narrowest unsigned type that
 holds the span, up to 64 bits, and beyond that an array of 64-bit blocks, two on 14x14 and three on 23x12. A step on
 several blocks shifts across them. Its keys are `square<E>`, so iteration, `front` and `back` hand out squares of the
-embedding.
+embedding. Iteration does so through a proxy that derives from `square<E>`, so that `E` deduces from it, and whose
+address is the iterator.
 
 `bit_board` offers what a board needs of a set, and is a type of its own so that a function template deduces `E` from
 it. It has `contains`, its unchecked `operator[]`, `size`, `empty`, `front`, `back`, iteration as squares, comparison,

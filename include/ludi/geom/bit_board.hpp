@@ -34,7 +34,7 @@ template<embedding E>
         -> bit_board<E>
 {
         auto bb = bit_board<E>{};
-        for (square<E> const sq : squares<E>()) {
+        for (auto const sq : squares<E>()) {
                 if (zone.contains(static_cast<point>(sq))) {
                         bb |= sq;
                 }

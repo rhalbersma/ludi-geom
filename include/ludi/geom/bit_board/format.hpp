@@ -10,7 +10,6 @@
 #include <ludi/geom/detail/embedding.hpp> // embedding
 #include <ludi/geom/detail/point.hpp>     // point
 #include <ludi/geom/detail/rect.hpp>      // rect
-#include <ludi/geom/detail/square.hpp>    // square
 #include <algorithm>                      // max, min
 #include <cstddef>                        // size_t
 #include <format>                         // format_error, format_to, formatter
@@ -36,7 +35,7 @@ struct std::formatter<ludi::geom::bit_board<E>>
         auto format(ludi::geom::bit_board<E> const& bb, auto& ctx) const
         {
                 auto bounds = E.region.bounding_rect();
-                for (ludi::geom::square<E> const sq : bb) {
+                for (auto const sq : bb) {
                         auto const p     = static_cast<ludi::geom::point>(sq);
                         auto const last  = bounds.offset + bounds.extent;
                         auto const first = ludi::geom::point{.file = std::min(bounds.offset.file, p.file), .rank = std::min(bounds.offset.rank, p.rank)};
@@ -50,7 +49,7 @@ struct std::formatter<ludi::geom::bit_board<E>>
                                 cells[n] = '.';
                         }
                 }
-                for (ludi::geom::square<E> const sq : bb) {
+                for (auto const sq : bb) {
                         cells[bounds.index(static_cast<ludi::geom::point>(sq))] = 'X';
                 }
 

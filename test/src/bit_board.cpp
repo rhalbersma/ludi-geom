@@ -19,14 +19,16 @@
 #include <ludi/geom/point.hpp>            // operator+, point
 #include <ludi/geom/rect.hpp>             // rect
 #include <ludi/geom/square.hpp>           // square
+#include <ludi/geom/step.hpp>             // step
 #include <boost/hash2/fnv1a.hpp>          // fnv1a_64
 #include <boost/hash2/hash_append.hpp>    // hash_append
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
-#include <algorithm>                      // all_of
+#include <algorithm>                      // all_of, equal, find
 #include <array>                          // array
-#include <concepts>                       // convertible_to, equality_comparable_with, regular, totally_ordered
+#include <concepts>                       // assignable_from, convertible_to, derived_from, equality_comparable_with, regular, same_as, totally_ordered
 #include <cstdint>                        // uint64_t, uint8_t
-#include <ranges>                         // bidirectional_range, iota
+#include <iterator>                       // next, prev
+#include <ranges>                         // bidirectional_range, iota, range_reference_t, range_value_t, reverse, single, take
 #include <type_traits>                    // is_trivially_copyable_v
 
 using namespace ludi::geom;
@@ -108,7 +110,7 @@ template<embedding E>
 constexpr auto colour(int parity)
 {
         auto bb = bit_board<E>{};
-        for (square<E> const sq : squares<E>()) {
+        for (auto const sq : squares<E>()) {
                 if (auto const p = static_cast<point>(sq); (p.file + p.rank) % 2 == parity) {
                         bb |= sq;
                 }
@@ -121,7 +123,7 @@ template<embedding E, compass D>
 constexpr auto lines(bit_board<E> const& from, bit_board<E> const& passed)
 {
         auto count = 0UZ;
-        for (square<E> const sq : from) {
+        for (auto const sq : from) {
                 count += (step<D>(slide<D>(single<E>(static_cast<point>(sq)), passed)) & from).size();
         }
         return count;
@@ -131,7 +133,7 @@ BOOST_AUTO_TEST_CASE(SquaresAreTheBoardsSquares)
 {
         static_assert(squares<draughts::embedded_11x10>().size() == 50 and squares<least(draughts::international, padded{.right = 1})>().size() == 50);
         static_assert(squares<embedding(stratego::classic, padded{.right = 1})>().size() == 92 and squares<chess::embedded_10x12>().size() == 64);
-        for (square<draughts::embedded_11x10> const sq : squares<draughts::embedded_11x10>()) {
+        for (auto const sq : squares<draughts::embedded_11x10>()) {
                 BOOST_CHECK(draughts::embedded_11x10.contains(static_cast<point>(sq)));
         }
 }
@@ -376,6 +378,31 @@ BOOST_AUTO_TEST_CASE(ABitBoardIsAValueOfItsEmbedding)
         static_assert(not std::convertible_to<square<draughts::embedded_11x10>, set_type>);
         static_assert(not std::equality_comparable_with<set_type, bit_board<draughts::embedded_13x10>>);
         BOOST_CHECK(true);
+}
+
+// A loop over a board hands out proxies that are squares: E deduces from one, and its address is the iterator.
+BOOST_AUTO_TEST_CASE(AMemberIsASquareAndAPosition)
+{
+        constexpr auto e = draughts::embedded_11x10;
+        using board_type = bit_board<e>;
+        static_assert(std::ranges::bidirectional_range<board_type> and std::same_as<std::ranges::range_value_t<board_type>, square<e>>);
+        static_assert(std::derived_from<std::ranges::range_reference_t<board_type>, square<e>> and not std::assignable_from<board_type::reference&, board_type::reference>);
+
+        auto const row = squares<e>(rect("a1", "j1"));
+        for (auto const sq : row) {
+                BOOST_CHECK(row[sq] and step<compass::NE>(sq) == step<compass::NE>(square<e>(sq)) and static_cast<point>(sq).rank == 0);
+        }
+        for (auto it = row.begin(); it != row.end(); ++it) {
+                BOOST_CHECK(&*it == it);
+        }
+        BOOST_CHECK(std::ranges::find(row, row.back()) == std::ranges::prev(row.end()));
+        BOOST_CHECK(std::ranges::equal(std::views::reverse(row) | std::views::take(1), std::views::single(row.back())));
+
+        auto it          = row.begin();
+        auto const first = it++;
+        BOOST_CHECK(*first == row.front() and it == std::ranges::next(first));
+        auto const second = it--;
+        BOOST_CHECK(second == std::ranges::next(first) and it == first);
 }
 
 // The operators with a square are those with the board of that one square.
