@@ -139,6 +139,7 @@ if(LUDI_GEOM_BIT_BOARD)
         BASE_DIRS include
         FILES
             include/ludi/geom/bit_board.hpp
+            include/ludi/geom/bit_board/format.hpp
             include/ludi/geom/detail/bit_board.hpp
             include/ludi/geom/detail/fold.hpp
             include/ludi/geom/fold.hpp

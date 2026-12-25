@@ -260,7 +260,8 @@ them. Its keys are `index<E>`, so iteration, `front` and `back` hand out indices
 `bit_board` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>()`, the set of
 all the board's squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are
 its two colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a
-constant from every index, so strides are the same in both spaces.
+constant from every index, so strides are the same in both spaces. `<ludi/geom/bit_board/format.hpp>` prints one as a
+diagram of its board, with whatever it holds in the padding.
 
 `mailbox` is an array: a slot per index, the slots of padding and holes holding a sentinel the engine gives with `T`'s
 type. Reading past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check.

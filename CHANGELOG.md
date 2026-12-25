@@ -4,6 +4,11 @@ Each release of ludi-geom (tabula until 0.4.0), newest first. A version is a tag
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- `<ludi/geom/bit_board/format.hpp>` is new: `std::format` draws a bit board as its board, an X for a member and a dot
+  for any other square. A member in the padding shows as well.
+
 ## 0.5.0 (2026-12-19)
 
 tabula renamed into the ludi family, its game layer handed to ludi-tree.

@@ -49,7 +49,7 @@ target_link_libraries(my_target PRIVATE ludi::geom)
 
 The target publishes the public headers and requires C++23. You can include individual headers directly, such as `<ludi/geom/board.hpp>` or `<ludi/geom/region.hpp>`.
 
-Bit boards come in a second target, `ludi::bit_board`, which adds `<ludi/geom/bit_board.hpp>` and brings in [xstd-bits](https://github.com/rhalbersma/xstd-bits). A consumer turns it on with `-DLUDI_GEOM_BIT_BOARD=ON`, or sets `LUDI_GEOM_BIT_BOARD` before `FetchContent_MakeAvailable`; it is on by default only when ludi-geom is the top-level project.
+Bit boards come in a second target, `ludi::bit_board`, which adds `<ludi/geom/bit_board.hpp>`, and `<ludi/geom/bit_board/format.hpp>` to print one as a diagram, and brings in [xstd-bits](https://github.com/rhalbersma/xstd-bits). A consumer turns it on with `-DLUDI_GEOM_BIT_BOARD=ON`, or sets `LUDI_GEOM_BIT_BOARD` before `FetchContent_MakeAvailable`; it is on by default only when ludi-geom is the top-level project.
 
 Game-independent search builds on `<ludi/geom/game/state.hpp>`, `<ludi/geom/game/action.hpp>`, `<ludi/geom/game/transition.hpp>` and `<ludi/geom/game/game.hpp>`: the concepts `state`, `action`, `transition` and `game`, which an engine's own types model, with `<ludi/geom/game/node.hpp>` for search trees and `<ludi/geom/game/perft.hpp>` for counting them. These headers are in `ludi::geom` and depend on nothing but the standard library ([doc/representations.md](doc/representations.md#2-layers-and-dependencies)).
 
