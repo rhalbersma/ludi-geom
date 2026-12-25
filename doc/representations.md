@@ -247,21 +247,24 @@ chose `least` still writes `step<compass::N>` for the direction towards the top 
 
 ```cpp
 template<embedding E>
-using bit_board = /* xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<index<E>, ..., E.valid_size()>>> */;
+class bit_board;       // over an xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<index<E>, ..., E.valid_size()>>>
 
 template<embedding E, class T>
 class mailbox;         // one T per index of E; every place that is not a square holds a sentinel from construction
 ```
 
-A set is xstd-bits' own choice of storage: one block of the narrowest unsigned type that holds the span, up to 64 bits,
+A bit board holds an xstd-bits set, whose choice of storage it takes: one block of the narrowest unsigned type that holds the span, up to 64 bits,
 and beyond that an array of 64-bit blocks, two on 14x14 and three on 23x12. A step on several blocks shifts across
 them. Its keys are `index<E>`, so iteration, `front` and `back` hand out indices of the embedding.
 
-`bit_board` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>()`, the set of
-all the board's squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are
-its two colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a
-constant from every index, so strides are the same in both spaces. `<ludi/geom/bit_board/format.hpp>` prints one as a
-diagram of its board, with whatever it holds in the padding.
+`bit_board` offers what a board needs of a set, and is a type of its own so that a function template deduces `E` from
+it. It has `contains`, `size`, `empty`, `front`, `back`, iteration as indices, comparison, and `|`, `^` and `-` with
+another bit board or with one index, which insert and erase, besides `&` with another. It has no shift, which would know
+nothing of the edges: `step` moves a whole bit board along a compass point. `squares<E>()` is the set of all the board's
+squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are its two
+colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a constant from
+every index, so strides are the same in both spaces. `<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its
+board, with whatever it holds in the padding.
 
 `mailbox` is an array: a slot per index, the slots of padding and holes holding a sentinel the engine gives with `T`'s
 type. Reading past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check.

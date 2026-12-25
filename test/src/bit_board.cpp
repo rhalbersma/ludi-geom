@@ -19,13 +19,15 @@
 #include <ludi/geom/padded.hpp>           // padded
 #include <ludi/geom/rect.hpp>             // rect
 #include <ludi/geom/square.hpp>           // operator+, square
-#include <xstd/bits/bit_set/hash.hpp>     // IWYU pragma: keep; tag_invoke
 #include <boost/hash2/fnv1a.hpp>          // fnv1a_64
 #include <boost/hash2/hash_append.hpp>    // hash_append
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <algorithm>                      // all_of
-#include <ranges>                         // iota
-#include <set>                            // set
+#include <array>                          // array
+#include <concepts>                       // convertible_to, equality_comparable_with, regular, totally_ordered
+#include <cstdint>                        // uint64_t, uint8_t
+#include <ranges>                         // bidirectional_range, iota
+#include <type_traits>                    // is_trivially_copyable_v
 
 using namespace ludi::geom;
 using namespace games;
@@ -36,7 +38,7 @@ template<embedding E>
 constexpr auto single(square sq)
 {
         auto set = bit_board<E>{};
-        set.insert(ludi::geom::index<E>(sq));
+        set |= ludi::geom::index<E>(sq);
         return set;
 }
 
@@ -95,7 +97,7 @@ constexpr auto gaps(square centre)
         auto const frame = E.region.bounding_rect();
         for (auto const n : std::views::iota(0UZ, frame.size())) {
                 if (auto const sq = frame[n]; not E.contains(sq) and sq != centre) {
-                        set.insert(ludi::geom::index<E>(sq));
+                        set |= ludi::geom::index<E>(sq);
                 }
         }
         return set;
@@ -108,7 +110,7 @@ constexpr auto colour(int parity)
         auto set = bit_board<E>{};
         for (ludi::geom::index<E> const i : squares<E>()) {
                 if (auto const sq = static_cast<square>(i); (sq.file + sq.rank) % 2 == parity) {
-                        set.insert(i);
+                        set |= i;
                 }
         }
         return set;
@@ -340,7 +342,7 @@ BOOST_AUTO_TEST_CASE(SetRaysAreUnionsCutAtTheirBlockers)
         BOOST_CHECK((set_rays_are_unions<c, compass_set{compass::N, compass::E, compass::S, compass::W}>(two_ranks)));
 }
 
-BOOST_AUTO_TEST_CASE(ABitBoardHashesAsItsIndices)
+BOOST_AUTO_TEST_CASE(ABitBoardHashesAsItsBits)
 {
         constexpr auto e = draughts::embedded_11x10;
         auto const hash  = [](auto const& v) {
@@ -348,11 +350,44 @@ BOOST_AUTO_TEST_CASE(ABitBoardHashesAsItsIndices)
                 boost::hash2::hash_append(h, {}, v);
                 return h.result();
         };
-        auto const a1   = from_algebraic("a1");
-        auto const c1   = from_algebraic("c1");
-        auto const keys = std::set{ludi::geom::index<e>(a1), ludi::geom::index<e>(c1)};
-        BOOST_CHECK(hash(single<e>(a1) | single<e>(c1)) == hash(keys));
-        BOOST_CHECK(hash(single<e>(a1)) != hash(single<e>(c1)));
+        auto const a1 = single<e>(from_algebraic("a1"));
+        auto const c1 = single<e>(from_algebraic("c1"));
+        BOOST_CHECK(hash(a1 | c1) == hash(std::array<std::uint8_t, sizeof(bit_board<e>)>{0b11}));
+        BOOST_CHECK(hash(a1) != hash(c1));
+}
+
+template<class B>
+concept has_a_bare_shift = requires (B b) { b << 1; } or requires (B b) { b >> 1; } or requires (B b) { b <<= 1; } or requires (B b) { b >>= 1; };
+
+template<embedding E>
+constexpr auto deduces(bit_board<E> const& /* b */)
+{
+        return true;
+}
+
+BOOST_AUTO_TEST_CASE(ABitBoardIsAValueOfItsEmbedding)
+{
+        using set_type = bit_board<draughts::embedded_11x10>;
+        static_assert(std::regular<set_type> and std::totally_ordered<set_type> and std::is_trivially_copyable_v<set_type>);
+        static_assert(sizeof(set_type) == sizeof(std::uint64_t));
+        static_assert(std::ranges::bidirectional_range<set_type const>);
+        static_assert(deduces(set_type()));
+        static_assert(not has_a_bare_shift<set_type>);
+        static_assert(not std::convertible_to<ludi::geom::index<draughts::embedded_11x10>, set_type>);
+        static_assert(not std::equality_comparable_with<set_type, bit_board<draughts::embedded_13x10>>);
+        BOOST_CHECK(true);
+}
+
+// The operators with an index are those with the board of that one square.
+BOOST_AUTO_TEST_CASE(AnIndexCombinesAsItsSquare)
+{
+        constexpr auto e = draughts::embedded_11x10;
+        auto const row   = rank<e>(0);
+        BOOST_CHECK(std::ranges::all_of(squares<e>(), [&](ludi::geom::index<e> i) -> bool {
+                auto const one = bit_board<e>(i);
+                return (row | i) == (row | one) and (row ^ i) == (row ^ one) and (row - i) == (row - one) and row.contains(i) == not(row & one).empty();
+        }));
+        BOOST_CHECK(row.front() == ludi::geom::index<e>(from_algebraic("a1")) and row.back() == ludi::geom::index<e>(from_algebraic("i1")));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

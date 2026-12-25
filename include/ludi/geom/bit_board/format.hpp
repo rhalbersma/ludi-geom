@@ -6,8 +6,8 @@
 #ifndef LUDI_GEOM_BIT_BOARD_FORMAT_HPP
 #define LUDI_GEOM_BIT_BOARD_FORMAT_HPP
 
-#include <ludi/geom/bit_board.hpp>        // bit_board_type
-#include <ludi/geom/detail/bit_board.hpp> // embedding_of
+#include <ludi/geom/bit_board.hpp>        // bit_board
+#include <ludi/geom/detail/embedding.hpp> // embedding
 #include <ludi/geom/detail/index.hpp>     // index
 #include <ludi/geom/detail/rect.hpp>      // rect
 #include <ludi/geom/detail/square.hpp>    // square
@@ -20,9 +20,9 @@
 // A bit board renders rank by rank from the top, as its board does: a member as X, another square of the board as a
 // dot, and a blank where the board plays none. A member off the board, as a step leaves in the padding, shows too: the
 // picture widens to take it in.
-template<ludi::geom::bit_board_type B>
+template<ludi::geom::embedding E>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, as for a board
-struct std::formatter<B>
+struct std::formatter<ludi::geom::bit_board<E>>
 {
         constexpr auto parse(auto& ctx)
         {
@@ -33,10 +33,8 @@ struct std::formatter<B>
                 return it;
         }
 
-        auto format(B const& b, auto& ctx) const
+        auto format(ludi::geom::bit_board<E> const& b, auto& ctx) const
         {
-                constexpr auto E = ludi::geom::detail::embedding_of<B>;
-
                 auto bounds = E.region.bounding_rect();
                 for (ludi::geom::index<E> const i : b) {
                         auto const sq    = static_cast<ludi::geom::square>(i);

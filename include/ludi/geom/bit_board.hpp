@@ -6,7 +6,7 @@
 #ifndef LUDI_GEOM_BIT_BOARD_HPP
 #define LUDI_GEOM_BIT_BOARD_HPP
 
-#include <ludi/geom/detail/bit_board.hpp>         // bit_board, embedding_of, file_sets, first_index, index_embedding, rank_sets, ray_sets, ray_union_sets, square_set, stays, wraps
+#include <ludi/geom/detail/bit_board.hpp>         // IWYU pragma: export; bit_board, bit_board_access, file_sets, first_index, rank_sets, ray_sets, ray_union_sets, square_set, stays, wraps
 #include <ludi/geom/detail/compass.hpp>           // compass
 #include <ludi/geom/detail/compass_set.hpp>       // compass_set
 #include <ludi/geom/detail/embedding.hpp>         // embedding
@@ -14,21 +14,11 @@
 #include <ludi/geom/detail/index.hpp>             // index
 #include <ludi/geom/detail/rect.hpp>              // rect
 #include <ludi/geom/detail/square.hpp>            // square
-#include <xstd/bits/bit/shl.hpp>                  // shl
 #include <xstd/misc/attributes/always_inline.hpp> // XSTD_ALWAYS_INLINE
-#include <concepts>                               // same_as
 #include <cstddef>                                // ptrdiff_t, size_t
 #include <utility>                                // to_underlying
 
 namespace ludi::geom {
-
-// A set of an embedding's squares, one bit per index from the first square's, in the narrowest blocks that hold them.
-template<embedding E>
-using bit_board = detail::bit_board<E>;
-
-// A bit_board of whichever embedding its keys belong to.
-template<class B>
-concept bit_board_type = requires { typename B::key_type; } and std::same_as<B, bit_board<detail::index_embedding<typename B::key_type>::value>>;
 
 // Every square of the board.
 template<embedding E>
@@ -46,7 +36,7 @@ template<embedding E>
         auto set = bit_board<E>{};
         for (index<E> const i : squares<E>()) {
                 if (zone.contains(static_cast<square>(i))) {
-                        set.insert(i);
+                        set |= i;
                 }
         }
         return set;
@@ -80,22 +70,21 @@ template<embedding E, compass D, int N = 1>
 
 // Every member N steps along D, as one shift; where the padding is too narrow for the step, the edge is masked first.
 // The stride is a constexpr variable because Clang otherwise computes it on every call.
-template<compass D, int N = 1, bit_board_type B>
-[[nodiscard]] constexpr auto step(B b) noexcept
-        -> B
+template<compass D, int N = 1, embedding E>
+[[nodiscard]] constexpr auto step(bit_board<E> b) noexcept
+        -> bit_board<E>
 {
-        constexpr auto E      = detail::embedding_of<B>;
         constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
         if constexpr (detail::wraps<E, D, N>) {
                 b &= detail::stays<E, D, N>;
         }
-        return xstd::shl(b, stride);
+        return detail::bit_board_access::shift(b, stride);
 }
 
 // The squares the generators slide to along D through empty squares, the generators included, as an occluded fill.
-template<compass D, bit_board_type B>
-[[nodiscard]] constexpr auto slide(B gen, B const& empty) noexcept
-        -> B
+template<compass D, embedding E>
+[[nodiscard]] constexpr auto slide(bit_board<E> gen, bit_board<E> const& empty) noexcept
+        -> bit_board<E>
 {
         auto flood = gen;
         while (not(gen = step<D>(gen) & empty).empty()) {
@@ -106,17 +95,17 @@ template<compass D, bit_board_type B>
 
 // The squares from which a hop along D passes over a member of over and lands on a member of onto. Two single steps
 // rather than one double step: a board padded by one column wraps on a double step, which would need its edge masked.
-template<compass D, bit_board_type B>
-[[nodiscard]] constexpr auto hop_from(B const& over, B const& onto) noexcept
-        -> B
+template<compass D, embedding E>
+[[nodiscard]] constexpr auto hop_from(bit_board<E> const& over, bit_board<E> const& onto) noexcept
+        -> bit_board<E>
 {
         return step<D, -1>(over & step<D, -1>(onto));
 }
 
 // The members of over that a hop along D passes over to land on a member of onto.
-template<compass D, bit_board_type B>
-[[nodiscard]] constexpr auto hop_over(B const& over, B const& onto) noexcept
-        -> B
+template<compass D, embedding E>
+[[nodiscard]] constexpr auto hop_over(bit_board<E> const& over, bit_board<E> const& onto) noexcept
+        -> bit_board<E>
 {
         return over & step<D, -1>(onto);
 }
@@ -130,20 +119,20 @@ template<compass D, embedding E>
 }
 
 // The nearest member along D, of a set that is not empty.
-template<compass D, bit_board_type B>
-[[nodiscard]] constexpr auto nearest(B const& b) noexcept
-        -> index<detail::embedding_of<B>>
+template<compass D, embedding E>
+[[nodiscard]] constexpr auto nearest(bit_board<E> const& b) noexcept
+        -> index<E>
 {
-        constexpr auto is_ascending = detail::embedding_of<B>.stride(D) > 0;
+        constexpr auto is_ascending = E.stride(D) > 0;
         return is_ascending ? b.front() : b.back();
 }
 
 // The farthest member along D, of a set that is not empty.
-template<compass D, bit_board_type B>
-[[nodiscard]] constexpr auto farthest(B const& b) noexcept
-        -> index<detail::embedding_of<B>>
+template<compass D, embedding E>
+[[nodiscard]] constexpr auto farthest(bit_board<E> const& b) noexcept
+        -> index<E>
 {
-        constexpr auto is_ascending = detail::embedding_of<B>.stride(D) > 0;
+        constexpr auto is_ascending = E.stride(D) > 0;
         return is_ascending ? b.back() : b.front();
 }
 

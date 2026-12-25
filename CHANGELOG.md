@@ -6,6 +6,10 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- **Breaking:** `bit_board<E>` is a class rather than an alias of an xstd-bits set, so that a function template deduces
+  `E` from it. `insert` and `erase` go: `b |= i` and `b -= i` do their work. So do the bare shifts, for which `step`
+  stands, `max_size()`, and the concept `bit_board_type`. It hashes as its bits through Boost.Hash2 without a further
+  header.
 - `<ludi/geom/bit_board/format.hpp>` is new: `std::format` draws a bit board as its board, an X for a member and a dot
   for any other square. A member in the padding shows as well.
 
