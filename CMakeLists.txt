@@ -51,6 +51,7 @@ target_sources(
         include/ludi/geom/detail/dihedral.hpp
         include/ludi/geom/detail/embedding.hpp
         include/ludi/geom/detail/expr.hpp
+        include/ludi/geom/detail/format_rows.hpp
         include/ludi/geom/detail/grid.hpp
         include/ludi/geom/detail/label.hpp
         include/ludi/geom/detail/labelled.hpp
@@ -140,7 +141,9 @@ if(LUDI_GEOM_BIT_BOARD)
         FILES
             include/ludi/geom/bit_board.hpp
             include/ludi/geom/bit_board/format.hpp
+            include/ludi/geom/bit_board/overlay.hpp
             include/ludi/geom/detail/bit_board.hpp
+            include/ludi/geom/detail/bit_board/overlay.hpp
             include/ludi/geom/detail/fold.hpp
             include/ludi/geom/fold.hpp
     )

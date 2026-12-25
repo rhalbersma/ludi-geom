@@ -3,19 +3,21 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <games/chess.hpp>                // embedded_8x8
-#include <games/draughts.hpp>             // nano
-#include <ludi/geom/bit_board.hpp>        // bit_board, ray, squares, step
-#include <ludi/geom/bit_board/format.hpp> // IWYU pragma: keep; formatter
-#include <ludi/geom/compass.hpp>          // compass
-#include <ludi/geom/compass_set.hpp>      // compass_set
-#include <ludi/geom/embedding.hpp>        // embedding
-#include <ludi/geom/labels/algebraic.hpp> // from_algebraic
-#include <ludi/geom/padded.hpp>           // padded
-#include <ludi/geom/square.hpp>           // square
-#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
-#include <format>                         // format, format_error, format_parse_context, formatter, make_format_args, vformat
-#include <string_view>                    // string_view
+#include <games/chess.hpp>                 // embedded_8x8
+#include <games/draughts.hpp>              // nano
+#include <ludi/geom/bit_board.hpp>         // bit_board, ray, squares, step
+#include <ludi/geom/bit_board/format.hpp>  // IWYU pragma: keep; formatter
+#include <ludi/geom/bit_board/overlay.hpp> // layer, overlay
+#include <ludi/geom/compass.hpp>           // compass
+#include <ludi/geom/compass_set.hpp>       // compass_set
+#include <ludi/geom/embedding.hpp>         // embedding
+#include <ludi/geom/labels/algebraic.hpp>  // from_algebraic
+#include <ludi/geom/padded.hpp>            // padded
+#include <ludi/geom/rect.hpp>              // rect
+#include <ludi/geom/square.hpp>            // square
+#include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
+#include <format>                          // format, format_error, format_parse_context, formatter, make_format_args, vformat
+#include <string_view>                     // string_view
 
 using namespace ludi::geom;
 using namespace games;
@@ -62,6 +64,27 @@ BOOST_AUTO_TEST_CASE(AMemberInThePaddingShows)
                 " .   X   X\n"
                 "   X   X  \n"
                 " .   .    \n"
+        );
+}
+
+BOOST_AUTO_TEST_CASE(AnOverlayPrintsEachLayerWithItsSymbol)
+{
+        constexpr auto e     = chess::embedded_8x8;
+        constexpr auto white = squares<e>(rect("a1", "h2"));
+        constexpr auto men   = squares<e>(rect("a2", "h2"));
+        constexpr auto d8    = bit_board<e>(square<e>(from_algebraic("d8")));
+        constexpr auto o     = overlay(layer{.squares = men, .symbol = 'p'}, layer{.squares = white - men, .symbol = 'O'}, layer{.squares = d8, .symbol = 'k'});
+        static_assert(o.squares() == (white | d8) and o[square<e>(from_algebraic("d8"))] == 'k');
+        BOOST_CHECK_EQUAL(
+                std::format("{}", o),
+                " . . . k . . . .\n"
+                " . . . . . . . .\n"
+                " . . . . . . . .\n"
+                " . . . . . . . .\n"
+                " . . . . . . . .\n"
+                " . . . . . . . .\n"
+                " p p p p p p p p\n"
+                " O O O O O O O O\n"
         );
 }
 

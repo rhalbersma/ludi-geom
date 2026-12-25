@@ -6,62 +6,61 @@
 #ifndef LUDI_GEOM_BIT_BOARD_FORMAT_HPP
 #define LUDI_GEOM_BIT_BOARD_FORMAT_HPP
 
-#include <ludi/geom/bit_board.hpp>        // bit_board
-#include <ludi/geom/detail/embedding.hpp> // embedding
-#include <ludi/geom/detail/point.hpp>     // point
-#include <ludi/geom/detail/rect.hpp>      // rect
-#include <algorithm>                      // max, min
-#include <cstddef>                        // size_t
-#include <format>                         // format_error, format_to, formatter
-#include <ranges>                         // iota
-#include <vector>                         // vector
+#include <ludi/geom/bit_board.hpp>                // bit_board
+#include <ludi/geom/detail/bit_board/overlay.hpp> // layer, overlay
+#include <ludi/geom/detail/embedding.hpp>         // embedding
+#include <ludi/geom/detail/format_rows.hpp>       // format_rows
+#include <ludi/geom/detail/point.hpp>             // point
+#include <ludi/geom/detail/rect.hpp>              // rect
+#include <algorithm>                              // find, max, min
+#include <cstddef>                                // size_t
+#include <format>                                 // format_error, formatter
 
-// A bit board renders rank by rank from the top, as its board does: a member as X, another square of the board as a
-// dot, and a blank where the board plays none. A member off the board, as a step leaves in the padding, shows too: the
-// picture widens to take it in.
-template<ludi::geom::embedding E>
+// An overlay renders rank by rank from the top, as its board does: a member as its layer's symbol, another square of the
+// board as a dot, and a blank where the board plays none. A member off the board, as a step leaves in the padding, shows
+// too: the picture widens to take it in.
+template<ludi::geom::embedding E, std::size_t N>
 // NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, as for a board
-struct std::formatter<ludi::geom::bit_board<E>>
+struct std::formatter<ludi::geom::overlay<E, N>>
 {
         constexpr auto parse(auto& ctx)
         {
                 auto it = ctx.begin();
                 if (it != ctx.end() and *it != '}') {
-                        throw std::format_error("a bit board takes no format spec");
+                        throw std::format_error("bit boards take no format spec");
                 }
                 return it;
         }
 
-        auto format(ludi::geom::bit_board<E> const& bb, auto& ctx) const
+        auto format(ludi::geom::overlay<E, N> const& layers, auto& ctx) const
         {
-                auto bounds = E.region.bounding_rect();
-                for (auto const sq : bb) {
+                auto const members = layers.squares();
+                auto bounds        = E.region.bounding_rect();
+                for (auto const sq : members) {
                         auto const p     = static_cast<ludi::geom::point>(sq);
                         auto const last  = bounds.offset + bounds.extent;
                         auto const first = ludi::geom::point{.file = std::min(bounds.offset.file, p.file), .rank = std::min(bounds.offset.rank, p.rank)};
                         auto const past  = ludi::geom::point{.file = std::max(last.file, p.file + 1), .rank = std::max(last.rank, p.rank + 1)};
                         bounds           = ludi::geom::rect(first, past - first);
                 }
-
-                auto cells = std::vector<char>(bounds.size(), ' ');
-                for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                        if (E.contains(bounds[n])) {
-                                cells[n] = '.';
+                return ludi::geom::detail::format_rows(ctx.out(), bounds, 2, [&](ludi::geom::point p) -> char {
+                        auto const it = std::ranges::find(members, p, [](auto sq) -> ludi::geom::point { return static_cast<ludi::geom::point>(sq); });
+                        if (it != members.end()) {
+                                return layers[*it];
                         }
-                }
-                for (auto const sq : bb) {
-                        cells[bounds.index(static_cast<ludi::geom::point>(sq))] = 'X';
-                }
+                        return E.contains(p) ? '.' : ' ';
+                });
+        }
+};
 
-                auto const width  = static_cast<std::size_t>(bounds.width());
-                auto const height = static_cast<std::size_t>(bounds.height());
-                for (auto rank = height - 1UZ; rank < height; --rank) {
-                        for (auto const file : std::views::iota(0UZ, width)) {
-                                std::format_to(ctx.out(), "{:>2}", cells[file + (rank * width)]);
-                        }
-                        std::format_to(ctx.out(), "\n");
-                }
-                return ctx.out();
+// A bit board renders as an overlay of itself alone, a member as X.
+template<ludi::geom::embedding E>
+// NOLINTNEXTLINE(bugprone-std-namespace-modification): permitted by [namespace.std]/2, as for a board
+struct std::formatter<ludi::geom::bit_board<E>> : std::formatter<ludi::geom::overlay<E, 1>>
+{
+        auto format(ludi::geom::bit_board<E> const& bb, auto& ctx) const
+        {
+                return std::formatter<ludi::geom::overlay<E, 1>>::format(ludi::geom::overlay(ludi::geom::layer<E>{.squares = bb, .symbol = 'X'}), ctx);
         }
 };
 

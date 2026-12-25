@@ -6,16 +6,17 @@
 #ifndef LUDI_GEOM_FORMAT_HPP
 #define LUDI_GEOM_FORMAT_HPP
 
-#include <ludi/geom/detail/board.hpp>     // board, contains
-#include <ludi/geom/detail/embedding.hpp> // embedding
-#include <ludi/geom/detail/label.hpp>     // is_label_spec, label
-#include <ludi/geom/detail/labelled.hpp>  // labelled
-#include <cstddef>                        // size_t
-#include <format>                         // format_error, format_to, formatter
-#include <ranges>                         // iota
-#include <string>                         // to_string
-#include <utility>                        // to_underlying
-#include <vector>                         // vector
+#include <ludi/geom/detail/board.hpp>       // board, contains
+#include <ludi/geom/detail/embedding.hpp>   // embedding
+#include <ludi/geom/detail/format_rows.hpp> // format_rows
+#include <ludi/geom/detail/label.hpp>       // is_label_spec, label
+#include <ludi/geom/detail/labelled.hpp>    // labelled
+#include <ludi/geom/detail/point.hpp>       // point
+#include <format>                           // format_error, format_to, formatter
+#include <ranges>                           // iota
+#include <string>                           // string, to_string
+#include <utility>                          // to_underlying
+#include <vector>                           // vector
 
 // A board renders rank by rank from the top, each square it plays on as its label.
 // Specializing std::formatter on a program-defined type is the only mechanism
@@ -45,20 +46,9 @@ struct std::formatter<B>
         auto format(B const& board, auto& ctx) const
         {
                 auto const letter = spec == '\0' ? std::to_underlying(board.labels) : spec;
-                auto const bounds = board.region.bounding_rect();
-                auto const width  = static_cast<std::size_t>(bounds.width());
-                auto const height = static_cast<std::size_t>(bounds.height());
-                for (auto row = height - 1UZ; row < height; --row) {
-                        for (auto const column : std::views::iota(0UZ, width)) {
-                                if (auto const p = bounds[(row * width) + column]; contains(board, p)) {
-                                        std::format_to(ctx.out(), "{:>4}", ludi::geom::detail::label(board, p, letter));
-                                } else {
-                                        std::format_to(ctx.out(), "{:>4}", "");
-                                }
-                        }
-                        std::format_to(ctx.out(), "\n");
-                }
-                return ctx.out();
+                return ludi::geom::detail::format_rows(ctx.out(), board.region.bounding_rect(), 4, [&](ludi::geom::point p) -> std::string {
+                        return contains(board, p) ? ludi::geom::detail::label(board, p, letter) : std::string();
+                });
         }
 };
 
@@ -114,15 +104,9 @@ struct std::formatter<ludi::geom::embedding>
                                 cells[placed.index(e.oriented(p))] = std::to_string(e[p]);
                         }
                 }
-                auto const width  = static_cast<std::size_t>(placed.width());
-                auto const height = static_cast<std::size_t>(placed.height());
-                for (auto rank = height - 1UZ; rank < height; --rank) {
-                        for (auto const file : std::views::iota(0UZ, width)) {
-                                std::format_to(ctx.out(), "{:>4}", cells[file + (rank * width)]);
-                        }
-                        std::format_to(ctx.out(), "\n");
-                }
-                return ctx.out();
+                return ludi::geom::detail::format_rows(ctx.out(), placed, 4, [&](ludi::geom::point p) -> std::string const& {
+                        return cells[placed.index(p)];
+                });
         }
 };
 

@@ -16,6 +16,8 @@ by what a user of the library meets. The numbers are this repository's pull requ
   square to `step`, `ray` and `point`.
 - `<ludi/geom/bit_board/format.hpp>` is new: `std::format` draws a bit board as its board, an X for a member and a dot
   for any other square. A member in the padding shows as well.
+- `<ludi/geom/bit_board/overlay.hpp>` is new: an `overlay` of `layer`s, disjoint bit boards that each have a symbol,
+  prints as one diagram, such as a position.
 
 ## 0.5.0 (2026-12-19)
 

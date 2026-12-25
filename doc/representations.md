@@ -268,6 +268,10 @@ the set of all the board's squares. On a board that plays every square, `squares
 `valid_size()` subtracts a constant from every index, so strides are the same in both spaces.
 `<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its board, with whatever it holds in the padding.
 
+Both boards print as rows and columns that the embedding `E` gives, whatever they hold. What stands on a square is the
+content's own: an `X` or a dot for a bit, and for a `piece_board` the formatter of `P`. An `overlay` of disjoint bit
+boards gives each its symbol, which prints a position held as bit boards.
+
 `piece_board`, a mailbox in chess programming, pairs with `bit_board`: a piece per square where that has a bit. It is an
 array: a slot per place, the slots of padding and holes holding a sentinel the engine gives with `P`'s type. Reading
 past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check. `operator[]` is
