@@ -249,7 +249,7 @@ chose `least` still writes `step<compass::N>` for the direction towards the top 
 template<embedding E>
 class bit_board;       // over an xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<index<E>, ..., E.valid_size()>>>
 
-template<embedding E, class P>
+template<class P, embedding E>
 class piece_board;     // one P per index of E; every place that is not a square holds a sentinel from construction
 ```
 
@@ -478,7 +478,7 @@ only the squares the board plays: the 40 squares of four ranks become the 20 a s
 | A xiangqi general stays in the palace | `targets & palace` |
 | No pawn dropped on the last rank | `empty & ~no_drop` |
 
-An array engine tests membership with the same bitboard, or a `piece_board<E, bool>` built from the zone; either way the
+An array engine tests membership with the same bitboard, or a `piece_board<bool, E>` built from the zone; either way the
 zone is declared once.
 
 **What is not a zone.** Castling is named squares and a path: the king's and rook's squares before and after, and
