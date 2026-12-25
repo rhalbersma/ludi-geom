@@ -385,7 +385,7 @@ BOOST_AUTO_TEST_CASE(AnIndexCombinesAsItsSquare)
         auto const row   = rank<e>(0);
         BOOST_CHECK(std::ranges::all_of(squares<e>(), [&](ludi::geom::index<e> i) -> bool {
                 auto const one = bit_board<e>(i);
-                return (row | i) == (row | one) and (row ^ i) == (row ^ one) and (row - i) == (row - one) and row.contains(i) == not(row & one).empty();
+                return (row | i) == (row | one) and (row ^ i) == (row ^ one) and (row - i) == (row - one) and row.contains(i) == not(row & one).empty() and row[i] == row.contains(i);
         }));
         BOOST_CHECK(row.front() == ludi::geom::index<e>(from_algebraic("a1")) and row.back() == ludi::geom::index<e>(from_algebraic("i1")));
 }

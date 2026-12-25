@@ -258,13 +258,13 @@ and beyond that an array of 64-bit blocks, two on 14x14 and three on 23x12. A st
 them. Its keys are `index<E>`, so iteration, `front` and `back` hand out indices of the embedding.
 
 `bit_board` offers what a board needs of a set, and is a type of its own so that a function template deduces `E` from
-it. It has `contains`, `size`, `empty`, `front`, `back`, iteration as indices, comparison, and `|`, `^` and `-` with
-another bit board or with one index, which insert and erase, besides `&` with another. It has no shift, which would know
-nothing of the edges: `step` moves a whole bit board along a compass point. `squares<E>()` is the set of all the board's
-squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are its two
-colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a constant from
-every index, so strides are the same in both spaces. `<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its
-board, with whatever it holds in the padding.
+it. It has `contains`, its unchecked `operator[]`, `size`, `empty`, `front`, `back`, iteration as indices, comparison,
+and `|`, `^` and `-` with another bit board or with one index, which insert and erase, besides `&` with another. It has
+no shift, which would know nothing of the edges: `step` moves a whole bit board along a compass point. `squares<E>()` is
+the set of all the board's squares. On a board that plays every square, `squares<E>(played::even)` and
+`squares<E>(played::odd)` are its two colours, for a bishop's colour or a draw by insufficient material. Trimming to
+`valid_size()` subtracts a constant from every index, so strides are the same in both spaces.
+`<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its board, with whatever it holds in the padding.
 
 `mailbox` is an array: a slot per index, the slots of padding and holes holding a sentinel the engine gives with `T`'s
 type. Reading past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check.

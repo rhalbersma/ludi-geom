@@ -123,10 +123,18 @@ public:
                 return m_set.size();
         }
 
+        // Whether i is a member; an index in the padding, where a step may lead, is one only if a step put it there.
         [[nodiscard]] constexpr auto contains(index<E> i) const noexcept
                 -> bool
         {
                 return m_set.contains(i);
+        }
+
+        // As contains, unchecked, for an index that is known to be a square of the board.
+        [[nodiscard]] constexpr auto operator[](index<E> i) const noexcept
+                -> bool
+        {
+                return m_set[i];
         }
 
         // The lowest and the highest member, of a set that is not empty.
