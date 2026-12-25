@@ -10,9 +10,9 @@
 #include <ludi/geom/compass.hpp>          // compass
 #include <ludi/geom/compass_set.hpp>      // compass_set
 #include <ludi/geom/embedding.hpp>        // embedding
-#include <ludi/geom/index.hpp>            // index
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
 #include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/square.hpp>           // square
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_THROW
 #include <format>                         // format, format_error, format_parse_context, formatter, make_format_args, vformat
 #include <string_view>                    // string_view
@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_SUITE(Format)
 BOOST_AUTO_TEST_CASE(ABitBoardPrintsAsItsBoardFromTheTopRankDown)
 {
         constexpr auto lines = compass_set{compass::N, compass::E, compass::S, compass::W};
-        constexpr auto d5    = ludi::geom::index<chess::embedded_8x8>(from_algebraic("d5"));
+        constexpr auto d5    = square<chess::embedded_8x8>(from_algebraic("d5"));
         BOOST_CHECK_EQUAL(
                 std::format("{}", ray<lines>(d5)),
                 " . . . X . . . .\n"

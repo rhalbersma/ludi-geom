@@ -11,7 +11,7 @@
 #include <ludi/geom/labels/battleship.hpp> // from_battleship, to_battleship
 #include <ludi/geom/labels/othello.hpp>    // from_othello, to_othello
 #include <ludi/geom/labels/shogi.hpp>      // from_shogi, to_shogi
-#include <ludi/geom/square.hpp>            // square
+#include <ludi/geom/point.hpp>             // point
 #include <boost/test/unit_test.hpp>        // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <ranges>                          // iota
 #include <stdexcept>                       // invalid_argument, out_of_range
@@ -23,8 +23,8 @@ BOOST_AUTO_TEST_SUITE(Labels)
 
 BOOST_AUTO_TEST_CASE(AlgebraicNamesCountFromTheBottomLeft)
 {
-        static_assert(to_algebraic(square{.file = 7, .rank = 7}) == "h8");
-        static_assert(from_algebraic("b10") == square{.file = 1, .rank = 9});
+        static_assert(to_algebraic(point{.file = 7, .rank = 7}) == "h8");
+        static_assert(from_algebraic("b10") == point{.file = 1, .rank = 9});
         BOOST_CHECK(true);
 }
 
@@ -55,16 +55,16 @@ BOOST_AUTO_TEST_CASE(OthelloNamesLetterColumnsFromTheLeftAndNumberRowsFromTheTop
 BOOST_AUTO_TEST_CASE(EveryLabelRoundTrips)
 {
         for (auto const n : std::views::iota(0UZ, size(shogi::standard))) {
-                auto const sq = at(shogi::standard, n);
-                BOOST_CHECK(from_shogi(shogi::standard, to_shogi(shogi::standard, sq)) == sq);
+                auto const p = at(shogi::standard, n);
+                BOOST_CHECK(from_shogi(shogi::standard, to_shogi(shogi::standard, p)) == p);
         }
         for (auto const n : std::views::iota(0UZ, size(battleship::standard))) {
-                auto const sq = at(battleship::standard, n);
-                BOOST_CHECK(from_battleship(battleship::standard, to_battleship(battleship::standard, sq)) == sq);
+                auto const p = at(battleship::standard, n);
+                BOOST_CHECK(from_battleship(battleship::standard, to_battleship(battleship::standard, p)) == p);
         }
         for (auto const n : std::views::iota(0UZ, size(othello::standard))) {
-                auto const sq = at(othello::standard, n);
-                BOOST_CHECK(from_othello(othello::standard, to_othello(othello::standard, sq)) == sq);
+                auto const p = at(othello::standard, n);
+                BOOST_CHECK(from_othello(othello::standard, to_othello(othello::standard, p)) == p);
         }
 }
 
@@ -73,15 +73,15 @@ BOOST_AUTO_TEST_CASE(AnAlgebraicNameLettersItsFileFromAToZ)
         BOOST_CHECK_THROW(static_cast<void>(from_algebraic("")), std::invalid_argument);
         BOOST_CHECK_THROW(static_cast<void>(from_algebraic("A1")), std::invalid_argument);
         BOOST_CHECK_THROW(static_cast<void>(from_algebraic("{1")), std::invalid_argument);
-        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(square{.file = -1, .rank = 0})), std::invalid_argument);
-        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(square{.file = 26, .rank = 0})), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(point{.file = -1, .rank = 0})), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(point{.file = 26, .rank = 0})), std::invalid_argument);
 }
 
 BOOST_AUTO_TEST_CASE(ANameNumbersFromOneInDecimalDigits)
 {
         BOOST_CHECK_THROW(static_cast<void>(from_algebraic("a-1")), std::invalid_argument);
         BOOST_CHECK_THROW(static_cast<void>(from_algebraic("a1b")), std::invalid_argument);
-        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(square{.file = 0, .rank = -1})), std::invalid_argument);
+        BOOST_CHECK_THROW(static_cast<void>(to_algebraic(point{.file = 0, .rank = -1})), std::invalid_argument);
 }
 
 BOOST_AUTO_TEST_CASE(EachLabelTakesItsOwnLetters)

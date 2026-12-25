@@ -10,8 +10,8 @@
 #include <ludi/geom/detail/dihedral.hpp> // apply, dihedral
 #include <ludi/geom/detail/expr.hpp>     // expr
 #include <ludi/geom/detail/oper.hpp>     // oper
+#include <ludi/geom/detail/point.hpp>    // point
 #include <ludi/geom/detail/rect.hpp>     // rect
-#include <ludi/geom/detail/square.hpp>   // square
 #include <ludi/geom/detail/term.hpp>     // term
 #include <algorithm>                     // max, min
 #include <array>                         // array
@@ -58,10 +58,10 @@ struct region
                 return bounds;
         }
 
-        [[nodiscard]] constexpr auto contains(square sq) const noexcept
+        [[nodiscard]] constexpr auto contains(point p) const noexcept
                 -> bool
         {
-                return bounds.contains(sq) and test(bounds.index(sq));
+                return bounds.contains(p) and test(bounds.index(p));
         }
 
         [[nodiscard]] constexpr auto size() const noexcept
@@ -75,10 +75,10 @@ struct region
         }
 
         // The squares of the region before this one, rank by rank from the bottom left.
-        [[nodiscard]] constexpr auto index(square sq) const noexcept
+        [[nodiscard]] constexpr auto index(point p) const noexcept
                 -> std::size_t
         {
-                auto const position = bounds.index(sq);
+                auto const position = bounds.index(p);
                 auto count          = 0UZ;
                 for (auto const w : std::views::iota(0UZ, position / word_bits)) {
                         count += static_cast<std::size_t>(std::popcount(bits[w]));
@@ -89,7 +89,7 @@ struct region
 
         // The region's square with n squares before it.
         [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept
-                -> square
+                -> point
         {
                 for (auto const w : std::views::iota(0UZ, bits.size())) {
                         auto word = bits[w];
@@ -123,8 +123,8 @@ struct region
                 auto image   = region();
                 image.bounds = apply(d, r.bounds);
                 for (auto const n : std::views::iota(0UZ, r.bounds.size())) {
-                        if (auto const sq = r.bounds[n]; r.test(n)) {
-                                image.set(image.bounds.index(apply(d, r.bounds, sq)));
+                        if (auto const p = r.bounds[n]; r.test(n)) {
+                                image.set(image.bounds.index(apply(d, r.bounds, p)));
                         }
                 }
                 return image;
@@ -185,11 +185,11 @@ private:
                 for (auto const& term : terms) {
                         auto const is_added = term.oper == detail::oper::add;
                         for (auto const n : std::views::iota(0UZ, term.rect.size())) {
-                                auto const s = term.rect[n];
-                                if (not frame.contains(s) or cells.test(frame.index(s)) == is_added) {
+                                auto const p = term.rect[n];
+                                if (not frame.contains(p) or cells.test(frame.index(p)) == is_added) {
                                         throw std::invalid_argument(is_added ? "an added block overlaps the region" : "a cut block reaches outside the region");
                                 }
-                                cells.flip(frame.index(s));
+                                cells.flip(frame.index(p));
                         }
                 }
                 return cells;
@@ -199,13 +199,13 @@ private:
         [[nodiscard]] static constexpr auto tight_of(region const& cells)
                 -> rect
         {
-                auto first = square{.file = std::numeric_limits<int>::max(), .rank = std::numeric_limits<int>::max()};
-                auto last  = square{.file = std::numeric_limits<int>::min(), .rank = std::numeric_limits<int>::min()};
+                auto first = point{.file = std::numeric_limits<int>::max(), .rank = std::numeric_limits<int>::max()};
+                auto last  = point{.file = std::numeric_limits<int>::min(), .rank = std::numeric_limits<int>::min()};
                 for (auto const n : std::views::iota(0UZ, cells.bounds.size())) {
                         if (cells.test(n)) {
-                                auto const s = cells.bounds[n];
-                                first        = {.file = std::min(first.file, s.file), .rank = std::min(first.rank, s.rank)};
-                                last         = {.file = std::max(last.file, s.file), .rank = std::max(last.rank, s.rank)};
+                                auto const p = cells.bounds[n];
+                                first        = {.file = std::min(first.file, p.file), .rank = std::min(first.rank, p.rank)};
+                                last         = {.file = std::max(last.file, p.file), .rank = std::max(last.rank, p.rank)};
                         }
                 }
                 if (last.file < first.file) {
@@ -220,7 +220,7 @@ private:
         {
                 auto const cells = cells_of(base, terms, frame_of(base, terms));
                 auto const tight = tight_of(cells);
-                if (tight.offset != square{}) {
+                if (tight.offset != point{}) {
                         throw std::invalid_argument("a region's squares start at a1");
                 }
                 auto result   = region();

@@ -8,8 +8,8 @@
 
 #include <ludi/geom/detail/dihedral.hpp> // apply, dihedral
 #include <ludi/geom/detail/played.hpp>   // played
+#include <ludi/geom/detail/point.hpp>    // point
 #include <ludi/geom/detail/rect.hpp>     // rect
-#include <ludi/geom/detail/square.hpp>   // square
 #include <cstddef>                       // size_t
 #include <utility>                       // to_underlying
 
@@ -23,16 +23,16 @@ struct grid
 
         [[nodiscard]] friend auto operator==(grid const&, grid const&) -> bool = default;
 
-        [[nodiscard]] constexpr auto plays(square sq) const noexcept
+        [[nodiscard]] constexpr auto plays(point p) const noexcept
                 -> bool
         {
-                return played == ludi::geom::played::all or (sq.file + sq.rank) % 2 == std::to_underlying(played);
+                return played == ludi::geom::played::all or (p.file + p.rank) % 2 == std::to_underlying(played);
         }
 
-        [[nodiscard]] constexpr auto contains(square sq) const noexcept
+        [[nodiscard]] constexpr auto contains(point p) const noexcept
                 -> bool
         {
-                return rect.contains(sq) and plays(sq);
+                return rect.contains(p) and plays(p);
         }
 
         [[nodiscard]] constexpr auto size() const noexcept
@@ -42,15 +42,15 @@ struct grid
         }
 
         // The played squares before this one, rank by rank from the bottom left.
-        [[nodiscard]] constexpr auto index(square sq) const noexcept
+        [[nodiscard]] constexpr auto index(point p) const noexcept
                 -> std::size_t
         {
-                return played == ludi::geom::played::all ? rect.index(sq) : rect.index(sq) / 2;
+                return played == ludi::geom::played::all ? rect.index(p) : rect.index(p) / 2;
         }
 
         // The played square with n played squares before it.
         [[nodiscard]] constexpr auto operator[](std::size_t n) const noexcept
-                -> square
+                -> point
         {
                 if (played == ludi::geom::played::all) {
                         return rect[n];

@@ -14,11 +14,11 @@
 #include <ludi/geom/compass_set.hpp>      // compass_set
 #include <ludi/geom/embedding.hpp>        // embedding, least
 #include <ludi/geom/fold.hpp>             // for_each
-#include <ludi/geom/index.hpp>            // index
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
 #include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/point.hpp>            // operator+, point
 #include <ludi/geom/rect.hpp>             // rect
-#include <ludi/geom/square.hpp>           // operator+, square
+#include <ludi/geom/square.hpp>           // square
 #include <boost/hash2/fnv1a.hpp>          // fnv1a_64
 #include <boost/hash2/hash_append.hpp>    // hash_append
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
@@ -35,10 +35,10 @@ using namespace games;
 BOOST_AUTO_TEST_SUITE(BitBoard)
 
 template<embedding E>
-constexpr auto single(square sq)
+constexpr auto single(point p)
 {
         auto bb = bit_board<E>{};
-        bb |= ludi::geom::index<E>(sq);
+        bb |= square<E>(p);
         return bb;
 }
 
@@ -46,8 +46,8 @@ constexpr auto single(square sq)
 template<embedding E, compass D, int N>
 constexpr auto steps_as_squares()
 {
-        return std::ranges::all_of(squares<E>(), [](ludi::geom::index<E> i) -> bool {
-                auto const from = static_cast<square>(i);
+        return std::ranges::all_of(squares<E>(), [](square<E> sq) -> bool {
+                auto const from = static_cast<point>(sq);
                 auto const to   = from + (N * E.direction(D));
                 auto const bb   = step<D, N>(single<E>(from)) & squares<E>();
                 return E.contains(to) ? bb == single<E>(to) : bb.empty();
@@ -75,8 +75,8 @@ constexpr auto steps_everywhere()
 template<embedding E, compass D>
 constexpr auto rays_are_slides()
 {
-        return std::ranges::all_of(squares<E>(), [](ludi::geom::index<E> i) -> bool {
-                return ray<D>(i) == slide<D>(step<D>(single<E>(static_cast<square>(i))) & squares<E>(), squares<E>());
+        return std::ranges::all_of(squares<E>(), [](square<E> sq) -> bool {
+                return ray<D>(sq) == slide<D>(step<D>(single<E>(static_cast<point>(sq))) & squares<E>(), squares<E>());
         });
 }
 
@@ -91,13 +91,13 @@ constexpr auto rays_everywhere()
 
 // The places of the frame that are no square, less the centre, where a line passes between two points.
 template<embedding E>
-constexpr auto gaps(square centre)
+constexpr auto gaps(point centre)
 {
         auto bb          = bit_board<E>{};
         auto const frame = E.region.bounding_rect();
         for (auto const n : std::views::iota(0UZ, frame.size())) {
-                if (auto const sq = frame[n]; not E.contains(sq) and sq != centre) {
-                        bb |= ludi::geom::index<E>(sq);
+                if (auto const p = frame[n]; not E.contains(p) and p != centre) {
+                        bb |= square<E>(p);
                 }
         }
         return bb;
@@ -108,9 +108,9 @@ template<embedding E>
 constexpr auto colour(int parity)
 {
         auto bb = bit_board<E>{};
-        for (ludi::geom::index<E> const i : squares<E>()) {
-                if (auto const sq = static_cast<square>(i); (sq.file + sq.rank) % 2 == parity) {
-                        bb |= i;
+        for (square<E> const sq : squares<E>()) {
+                if (auto const p = static_cast<point>(sq); (p.file + p.rank) % 2 == parity) {
+                        bb |= sq;
                 }
         }
         return bb;
@@ -121,8 +121,8 @@ template<embedding E, compass D>
 constexpr auto lines(bit_board<E> const& from, bit_board<E> const& passed)
 {
         auto count = 0UZ;
-        for (ludi::geom::index<E> const i : from) {
-                count += (step<D>(slide<D>(single<E>(static_cast<square>(i)), passed)) & from).size();
+        for (square<E> const sq : from) {
+                count += (step<D>(slide<D>(single<E>(static_cast<point>(sq)), passed)) & from).size();
         }
         return count;
 }
@@ -131,8 +131,8 @@ BOOST_AUTO_TEST_CASE(SquaresAreTheBoardsSquares)
 {
         static_assert(squares<draughts::embedded_11x10>().size() == 50 and squares<least(draughts::international, padded{.right = 1})>().size() == 50);
         static_assert(squares<embedding(stratego::classic, padded{.right = 1})>().size() == 92 and squares<chess::embedded_10x12>().size() == 64);
-        for (ludi::geom::index<draughts::embedded_11x10> const i : squares<draughts::embedded_11x10>()) {
-                BOOST_CHECK(draughts::embedded_11x10.contains(static_cast<square>(i)));
+        for (square<draughts::embedded_11x10> const sq : squares<draughts::embedded_11x10>()) {
+                BOOST_CHECK(draughts::embedded_11x10.contains(static_cast<point>(sq)));
         }
 }
 
@@ -234,10 +234,10 @@ BOOST_AUTO_TEST_CASE(XiangqiPalaceDiagonalsJoinOneColour)
 BOOST_AUTO_TEST_CASE(NearestAndFarthestFollowTheDirection)
 {
         constexpr auto e    = least(draughts::international, padded{.right = 1});
-        constexpr auto diag = ray<compass::NE>(ludi::geom::index<e>(from_algebraic("a1")));
-        static_assert(static_cast<square>(nearest<compass::NE>(diag)) == from_algebraic("b2"));
-        static_assert(static_cast<square>(farthest<compass::NE>(diag)) == from_algebraic("j10"));
-        static_assert(static_cast<square>(nearest<compass::SW>(diag)) == from_algebraic("j10"));
+        constexpr auto diag = ray<compass::NE>(square<e>(from_algebraic("a1")));
+        static_assert(static_cast<point>(nearest<compass::NE>(diag)) == from_algebraic("b2"));
+        static_assert(static_cast<point>(farthest<compass::NE>(diag)) == from_algebraic("j10"));
+        static_assert(static_cast<point>(nearest<compass::SW>(diag)) == from_algebraic("j10"));
         BOOST_CHECK(true);
 }
 
@@ -245,13 +245,13 @@ BOOST_AUTO_TEST_CASE(NearestAndFarthestFollowTheDirection)
 template<embedding E, compass D>
 constexpr auto hops_are_two_steps()
 {
-        return std::ranges::all_of(squares<E>(), [](ludi::geom::index<E> i) -> bool {
-                auto const from = static_cast<square>(i);
+        return std::ranges::all_of(squares<E>(), [](square<E> sq) -> bool {
+                auto const from = static_cast<point>(sq);
                 auto const over = from + E.direction(D);
                 auto const to   = from + (2 * E.direction(D));
                 auto const all  = squares<E>();
                 auto const hops = E.contains(over) and E.contains(to);
-                return hop_from<D>(all, all).contains(i) == hops and (not hops or hop_over<D>(all, all).contains(ludi::geom::index<E>(over)));
+                return hop_from<D>(all, all).contains(sq) == hops and (not hops or hop_over<D>(all, all).contains(square<E>(over)));
         });
 }
 
@@ -294,9 +294,9 @@ constexpr auto ranks_and_files_cover_the_board()
         for (auto const n : std::views::iota(0, bounds.extent.file)) {
                 by_file |= file<E>(bounds.offset.file + n);
         }
-        return std::ranges::all_of(squares<E>(), [](ludi::geom::index<E> i) -> bool {
-                       auto const sq = static_cast<square>(i);
-                       return rank<E>(sq.rank).contains(i) and file<E>(sq.file).contains(i);
+        return std::ranges::all_of(squares<E>(), [](square<E> sq) -> bool {
+                       auto const p = static_cast<point>(sq);
+                       return rank<E>(p.rank).contains(sq) and file<E>(p.file).contains(sq);
                }) and
                by_rank == squares<E>() and by_file == squares<E>();
 }
@@ -314,16 +314,16 @@ BOOST_AUTO_TEST_CASE(RanksAndFilesCoverTheBoard)
 template<embedding E, compass_set Ds>
 constexpr auto set_rays_are_unions(bit_board<E> const& empty)
 {
-        return std::ranges::all_of(squares<E>(), [&](ludi::geom::index<E> i) -> bool {
-                auto const from = single<E>(static_cast<square>(i));
+        return std::ranges::all_of(squares<E>(), [&](square<E> sq) -> bool {
+                auto const from = single<E>(static_cast<point>(sq));
                 auto rays       = bit_board<E>{};
                 auto cut        = bit_board<E>{};
                 for_each<Ds>([&](auto d) -> void {
-                        rays |= ray<d()>(i);
+                        rays |= ray<d()>(sq);
                         auto const passed = slide<d()>(step<d()>(from) & empty, empty);
-                        cut |= (passed | step<d()>(passed | from)) & ray<d()>(i);
+                        cut |= (passed | step<d()>(passed | from)) & ray<d()>(sq);
                 });
-                return ray<Ds>(i) == rays and ray<Ds>(i, empty) == cut;
+                return ray<Ds>(sq) == rays and ray<Ds>(sq, empty) == cut;
         });
 }
 
@@ -373,21 +373,21 @@ BOOST_AUTO_TEST_CASE(ABitBoardIsAValueOfItsEmbedding)
         static_assert(std::ranges::bidirectional_range<set_type const>);
         static_assert(deduces(set_type()));
         static_assert(not has_a_bare_shift<set_type>);
-        static_assert(not std::convertible_to<ludi::geom::index<draughts::embedded_11x10>, set_type>);
+        static_assert(not std::convertible_to<square<draughts::embedded_11x10>, set_type>);
         static_assert(not std::equality_comparable_with<set_type, bit_board<draughts::embedded_13x10>>);
         BOOST_CHECK(true);
 }
 
-// The operators with an index are those with the board of that one square.
-BOOST_AUTO_TEST_CASE(AnIndexCombinesAsItsSquare)
+// The operators with a square are those with the board of that one square.
+BOOST_AUTO_TEST_CASE(ASquareCombinesAsItsBoard)
 {
         constexpr auto e = draughts::embedded_11x10;
         auto const row   = rank<e>(0);
-        BOOST_CHECK(std::ranges::all_of(squares<e>(), [&](ludi::geom::index<e> i) -> bool {
-                auto const one = bit_board<e>(i);
-                return (row | i) == (row | one) and (row ^ i) == (row ^ one) and (row - i) == (row - one) and row.contains(i) == not(row & one).empty() and row[i] == row.contains(i);
+        BOOST_CHECK(std::ranges::all_of(squares<e>(), [&](square<e> sq) -> bool {
+                auto const one = bit_board<e>(sq);
+                return (row | sq) == (row | one) and (row ^ sq) == (row ^ one) and (row - sq) == (row - one) and row.contains(sq) == not(row & one).empty() and row[sq] == row.contains(sq);
         }));
-        BOOST_CHECK(row.front() == ludi::geom::index<e>(from_algebraic("a1")) and row.back() == ludi::geom::index<e>(from_algebraic("i1")));
+        BOOST_CHECK(row.front() == square<e>(from_algebraic("a1")) and row.back() == square<e>(from_algebraic("i1")));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

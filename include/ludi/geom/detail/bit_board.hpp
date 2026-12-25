@@ -9,9 +9,9 @@
 #include <ludi/geom/detail/compass.hpp>            // compass, compass_points
 #include <ludi/geom/detail/compass_set.hpp>        // compass_set
 #include <ludi/geom/detail/embedding.hpp>          // embedding
-#include <ludi/geom/detail/index.hpp>              // index
+#include <ludi/geom/detail/point.hpp>              // operator+, point
 #include <ludi/geom/detail/ray.hpp>                // rays
-#include <ludi/geom/detail/square.hpp>             // operator+, square
+#include <ludi/geom/detail/square.hpp>             // square
 #include <xstd/bits/bit/bit_convert.hpp>           // bit_convert
 #include <xstd/bits/bit/shl.hpp>                   // shl
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
@@ -38,33 +38,33 @@ struct is_range;
 namespace ludi::geom {
 namespace detail {
 
-// The lowest index of a square, which a bit_board's first bit stands for.
+// The lowest number of a square, which a bit_board's first bit stands for.
 template<embedding E>
 inline constexpr auto first_index = [] -> std::size_t {
         auto const bounds = E.region.bounding_rect();
         auto first        = std::numeric_limits<std::size_t>::max();
         for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                if (auto const sq = bounds[n]; E.contains(sq)) {
-                        first = std::min(first, E[sq]);
+                if (auto const p = bounds[n]; E.contains(p)) {
+                        first = std::min(first, E[p]);
                 }
         }
         return first;
 }();
 
-// A bit_board's bits stand for the indices from the first square's on, so that every stride is the same in both.
+// A bit_board's bits stand for the numbers from the first square's on, so that every stride is the same in both.
 template<embedding E>
 struct bit_board_mapping
 {
-        [[nodiscard]] static constexpr auto to_index(index<E> i) noexcept
+        [[nodiscard]] static constexpr auto to_index(square<E> sq) noexcept
                 -> std::size_t
         {
-                return static_cast<std::size_t>(i) - first_index<E>;
+                return static_cast<std::size_t>(sq) - first_index<E>;
         }
 
         [[nodiscard]] static constexpr auto from_index(std::size_t n) noexcept
-                -> index<E>
+                -> square<E>
         {
-                return index<E>(n + first_index<E>);
+                return square<E>(n + first_index<E>);
         }
 };
 
@@ -72,13 +72,13 @@ struct bit_board_access;
 
 } // namespace detail
 
-// A set of an embedding's squares, one bit per index from the first square's, in the narrowest blocks that hold them.
+// A set of an embedding's squares, one bit per number from the first square's, in the narrowest blocks that hold them.
 // A type of its own over xstd-bits' set, so that E deduces from it and it offers what a board needs and no more: the
-// operators with an index insert and erase, and only a step along a compass point moves every member.
+// operators with a square insert and erase, and only a step along a compass point moves every member.
 template<embedding E>
 class bit_board
 {
-        using set_type = xstd::bit_align<xstd::bit_least<xstd::basic_bit_fixed_set<index<E>, std::size_t, E.valid_size(), detail::bit_board_mapping<E>>>>;
+        using set_type = xstd::bit_align<xstd::bit_least<xstd::basic_bit_fixed_set<square<E>, std::size_t, E.valid_size(), detail::bit_board_mapping<E>>>>;
 
         set_type m_set;
 
@@ -91,16 +91,16 @@ class bit_board
 public:
         bit_board() = default;
 
-        // The one square i.
-        constexpr explicit bit_board(index<E> i) noexcept
+        // The one square sq.
+        constexpr explicit bit_board(square<E> sq) noexcept
         {
-                m_set |= i;
+                m_set |= sq;
         }
 
         [[nodiscard]] friend auto operator==(bit_board const&, bit_board const&) -> bool                  = default;
         [[nodiscard]] friend auto operator<=>(bit_board const&, bit_board const&) -> std::strong_ordering = default;
 
-        // The members in ascending order, as indices.
+        // The members in ascending order.
         [[nodiscard]] constexpr auto begin() const noexcept
         {
                 return m_set.begin();
@@ -123,29 +123,29 @@ public:
                 return m_set.size();
         }
 
-        // Whether i is a member; an index in the padding, where a step may lead, is one only if a step put it there.
-        [[nodiscard]] constexpr auto contains(index<E> i) const noexcept
+        // Whether sq is a member; a place in the padding, where a step may lead, is one only if a step put it there.
+        [[nodiscard]] constexpr auto contains(square<E> sq) const noexcept
                 -> bool
         {
-                return m_set.contains(i);
+                return m_set.contains(sq);
         }
 
-        // As contains, unchecked, for an index that is known to be a square of the board.
-        [[nodiscard]] constexpr auto operator[](index<E> i) const noexcept
+        // As contains, unchecked, for a square that is known to be on the board.
+        [[nodiscard]] constexpr auto operator[](square<E> sq) const noexcept
                 -> bool
         {
-                return m_set[i];
+                return m_set[sq];
         }
 
         // The lowest and the highest member, of a set that is not empty.
         [[nodiscard]] constexpr auto front() const noexcept
-                -> index<E>
+                -> square<E>
         {
                 return m_set.front();
         }
 
         [[nodiscard]] constexpr auto back() const noexcept
-                -> index<E>
+                -> square<E>
         {
                 return m_set.back();
         }
@@ -164,10 +164,10 @@ public:
                 return *this;
         }
 
-        constexpr auto operator|=(index<E> i) noexcept
+        constexpr auto operator|=(square<E> sq) noexcept
                 -> bit_board&
         {
-                m_set |= i;
+                m_set |= sq;
                 return *this;
         }
 
@@ -178,10 +178,10 @@ public:
                 return *this;
         }
 
-        constexpr auto operator^=(index<E> i) noexcept
+        constexpr auto operator^=(square<E> sq) noexcept
                 -> bit_board&
         {
-                m_set ^= i;
+                m_set ^= sq;
                 return *this;
         }
 
@@ -192,10 +192,10 @@ public:
                 return *this;
         }
 
-        constexpr auto operator-=(index<E> i) noexcept
+        constexpr auto operator-=(square<E> sq) noexcept
                 -> bit_board&
         {
-                m_set -= i;
+                m_set -= sq;
                 return *this;
         }
 
@@ -213,7 +213,7 @@ public:
                 return lhs;
         }
 
-        [[nodiscard]] friend constexpr auto operator|(bit_board lhs, index<E> rhs) noexcept
+        [[nodiscard]] friend constexpr auto operator|(bit_board lhs, square<E> rhs) noexcept
                 -> bit_board
         {
                 lhs |= rhs;
@@ -227,7 +227,7 @@ public:
                 return lhs;
         }
 
-        [[nodiscard]] friend constexpr auto operator^(bit_board lhs, index<E> rhs) noexcept
+        [[nodiscard]] friend constexpr auto operator^(bit_board lhs, square<E> rhs) noexcept
                 -> bit_board
         {
                 lhs ^= rhs;
@@ -241,7 +241,7 @@ public:
                 return lhs;
         }
 
-        [[nodiscard]] friend constexpr auto operator-(bit_board lhs, index<E> rhs) noexcept
+        [[nodiscard]] friend constexpr auto operator-(bit_board lhs, square<E> rhs) noexcept
                 -> bit_board
         {
                 lhs -= rhs;
@@ -259,7 +259,7 @@ public:
 
 } // namespace ludi::geom
 
-// A bit board has iterators, so it says that it is no range, for Hash2 to take its hook rather than its indices.
+// A bit board has iterators, so it says that it is no range, for Hash2 to take its hook rather than its members.
 template<ludi::geom::embedding E>
 struct boost::container_hash::is_range<ludi::geom::bit_board<E>> : std::false_type
 {};
@@ -283,8 +283,8 @@ inline constexpr auto square_set = [] -> bit_board<E> {
         auto const bounds = E.region.bounding_rect();
         auto bb           = bit_board<E>{};
         for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                if (auto const sq = bounds[n]; E.contains(sq)) {
-                        bb |= index<E>(sq);
+                if (auto const p = bounds[n]; E.contains(p)) {
+                        bb |= square<E>(p);
                 }
         }
         return bb;
@@ -296,9 +296,9 @@ template<embedding E, compass D, int N>
         -> bit_board<E>
 {
         auto bb = bit_board<E>{};
-        for (index<E> const i : bit_board<E>(square_set<E>)) {
-                if (E.contains(static_cast<square>(i) + (N * E.direction(D)))) {
-                        bb |= i;
+        for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                if (E.contains(static_cast<point>(sq) + (N * E.direction(D)))) {
+                        bb |= sq;
                 }
         }
         return bb;
@@ -314,9 +314,9 @@ template<embedding E, compass D, int N>
         -> bool
 {
         constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
-        return std::ranges::any_of(bit_board<E>(square_set<E>), [](index<E> i) -> bool {
-                auto const landing = static_cast<std::ptrdiff_t>(static_cast<std::size_t>(i)) + stride;
-                return not stays<E, D, N>.contains(i) and landing >= 0 and E.contains(static_cast<std::size_t>(landing));
+        return std::ranges::any_of(bit_board<E>(square_set<E>), [](square<E> sq) -> bool {
+                auto const landing = static_cast<std::ptrdiff_t>(static_cast<std::size_t>(sq)) + stride;
+                return not stays<E, D, N>.contains(sq) and landing >= 0 and E.contains(static_cast<std::size_t>(landing));
         });
 }
 
@@ -332,27 +332,27 @@ template<embedding E>
 inline constexpr auto ray_sets = [] -> ray_set_table<E> {
         auto table = ray_set_table<E>{};
         for (auto const d : std::views::iota(0UZ, compass_points)) {
-                for (index<E> const i : bit_board<E>(square_set<E>)) {
-                        auto& bb = table[d][static_cast<std::size_t>(i) - first_index<E>];
-                        for (auto const n : rays<E>[d][static_cast<std::size_t>(i)]) {
-                                bb |= index<E>(n);
+                for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                        auto& bb = table[d][static_cast<std::size_t>(sq) - first_index<E>];
+                        for (auto const n : rays<E>[d][static_cast<std::size_t>(sq)]) {
+                                bb |= square<E>(n);
                         }
                 }
         }
         return table;
 }();
 
-// The union of the rays along every member of Ds, by bit, built index by index as ray_sets is: MSVC cannot evaluate
+// The union of the rays along every member of Ds, by bit, built square by square as ray_sets is: MSVC cannot evaluate
 // the |= of two sets in a constant expression.
 template<embedding E, compass_set Ds>
 inline constexpr auto ray_union_sets = []->std::array<bit_board<E>, E.valid_size()>
 {
         auto table = std::array<bit_board<E>, E.valid_size()>{};
         for (auto const d : Ds) {
-                for (index<E> const i : bit_board<E>(square_set<E>)) {
-                        auto& bb = table[static_cast<std::size_t>(i) - first_index<E>];
-                        for (auto const n : rays<E>[std::to_underlying(d)][static_cast<std::size_t>(i)]) {
-                                bb |= index<E>(n);
+                for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                        auto& bb = table[static_cast<std::size_t>(sq) - first_index<E>];
+                        for (auto const n : rays<E>[std::to_underlying(d)][static_cast<std::size_t>(sq)]) {
+                                bb |= square<E>(n);
                         }
                 }
         }
@@ -366,8 +366,8 @@ inline constexpr auto rank_sets = []->std::array<bit_board<E>, static_cast<std::
 {
         auto table        = std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.rank)>{};
         auto const offset = E.region.bounding_rect().offset.rank;
-        for (index<E> const i : bit_board<E>(square_set<E>)) {
-                table[static_cast<std::size_t>(static_cast<square>(i).rank - offset)] |= i;
+        for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                table[static_cast<std::size_t>(static_cast<point>(sq).rank - offset)] |= sq;
         }
         return table;
 }
@@ -378,8 +378,8 @@ inline constexpr auto file_sets = []->std::array<bit_board<E>, static_cast<std::
 {
         auto table        = std::array<bit_board<E>, static_cast<std::size_t>(E.region.bounding_rect().extent.file)>{};
         auto const offset = E.region.bounding_rect().offset.file;
-        for (index<E> const i : bit_board<E>(square_set<E>)) {
-                table[static_cast<std::size_t>(static_cast<square>(i).file - offset)] |= i;
+        for (square<E> const sq : bit_board<E>(square_set<E>)) {
+                table[static_cast<std::size_t>(static_cast<point>(sq).file - offset)] |= sq;
         }
         return table;
 }

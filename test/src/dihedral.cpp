@@ -6,8 +6,8 @@
 #include <ludi/geom/compass.hpp>    // compass, compass_points
 #include <ludi/geom/dihedral.hpp>   // apply, dihedral, inverse, transposes
 #include <ludi/geom/origin.hpp>     // origin, to_dihedral
+#include <ludi/geom/point.hpp>      // point
 #include <ludi/geom/rect.hpp>       // rect
-#include <ludi/geom/square.hpp>     // square
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <array>                    // array
 #include <ranges>                   // iota
@@ -47,9 +47,9 @@ BOOST_AUTO_TEST_CASE(ASquareReturnsUnderTheInverse)
                 auto const image = apply(d, board);
                 BOOST_CHECK_EQUAL(image.width(), transposes(d) ? board.height() : board.width());
                 for (auto const n : std::views::iota(0UZ, board.size())) {
-                        auto const sq = apply(d, board, board[n]);
-                        BOOST_CHECK(image.contains(sq));
-                        BOOST_CHECK(apply(inverse(d), image, sq) == board[n]);
+                        auto const p = apply(d, board, board[n]);
+                        BOOST_CHECK(image.contains(p));
+                        BOOST_CHECK(apply(inverse(d), image, p) == board[n]);
                 }
         }
 }
@@ -57,10 +57,10 @@ BOOST_AUTO_TEST_CASE(ASquareReturnsUnderTheInverse)
 BOOST_AUTO_TEST_CASE(EachOriginMovesToTheBottomLeft)
 {
         constexpr auto board = rect(10, 10);
-        static_assert(apply(to_dihedral(origin::bottom_left), board, square{.file = 0, .rank = 0}) == square{.file = 0, .rank = 0});
-        static_assert(apply(to_dihedral(origin::bottom_right), board, square{.file = 9, .rank = 0}) == square{.file = 0, .rank = 0});
-        static_assert(apply(to_dihedral(origin::top_left), board, square{.file = 0, .rank = 9}) == square{.file = 0, .rank = 0});
-        static_assert(apply(to_dihedral(origin::top_right), board, square{.file = 9, .rank = 9}) == square{.file = 0, .rank = 0});
+        static_assert(apply(to_dihedral(origin::bottom_left), board, point{.file = 0, .rank = 0}) == point{.file = 0, .rank = 0});
+        static_assert(apply(to_dihedral(origin::bottom_right), board, point{.file = 9, .rank = 0}) == point{.file = 0, .rank = 0});
+        static_assert(apply(to_dihedral(origin::top_left), board, point{.file = 0, .rank = 9}) == point{.file = 0, .rank = 0});
+        static_assert(apply(to_dihedral(origin::top_right), board, point{.file = 9, .rank = 9}) == point{.file = 0, .rank = 0});
         BOOST_CHECK(true);
 }
 

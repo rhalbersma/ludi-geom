@@ -11,7 +11,7 @@
 #include <ludi/geom/detail/compass_set.hpp>       // compass_set
 #include <ludi/geom/detail/embedding.hpp>         // embedding
 #include <ludi/geom/detail/fold.hpp>              // fold_or
-#include <ludi/geom/detail/index.hpp>             // index
+#include <ludi/geom/detail/point.hpp>             // point
 #include <ludi/geom/detail/rect.hpp>              // rect
 #include <ludi/geom/detail/square.hpp>            // square
 #include <xstd/misc/attributes/always_inline.hpp> // XSTD_ALWAYS_INLINE
@@ -34,9 +34,9 @@ template<embedding E>
         -> bit_board<E>
 {
         auto bb = bit_board<E>{};
-        for (index<E> const i : squares<E>()) {
-                if (zone.contains(static_cast<square>(i))) {
-                        bb |= i;
+        for (square<E> const sq : squares<E>()) {
+                if (zone.contains(static_cast<point>(sq))) {
+                        bb |= sq;
                 }
         }
         return bb;
@@ -112,16 +112,16 @@ template<compass D, embedding E>
 
 // The squares a slider passes along D from a square of the board, on an empty board.
 template<compass D, embedding E>
-[[nodiscard]] constexpr auto ray(index<E> i) noexcept
+[[nodiscard]] constexpr auto ray(square<E> sq) noexcept
         -> bit_board<E> const&
 {
-        return detail::ray_sets<E>[std::to_underlying(D)][static_cast<std::size_t>(i) - detail::first_index<E>];
+        return detail::ray_sets<E>[std::to_underlying(D)][static_cast<std::size_t>(sq) - detail::first_index<E>];
 }
 
 // The nearest member along D, of a set that is not empty.
 template<compass D, embedding E>
 [[nodiscard]] constexpr auto nearest(bit_board<E> const& bb) noexcept
-        -> index<E>
+        -> square<E>
 {
         constexpr auto is_ascending = E.stride(D) > 0;
         return is_ascending ? bb.front() : bb.back();
@@ -130,7 +130,7 @@ template<compass D, embedding E>
 // The farthest member along D, of a set that is not empty.
 template<compass D, embedding E>
 [[nodiscard]] constexpr auto farthest(bit_board<E> const& bb) noexcept
-        -> index<E>
+        -> square<E>
 {
         constexpr auto is_ascending = E.stride(D) > 0;
         return is_ascending ? bb.back() : bb.front();
@@ -138,10 +138,10 @@ template<compass D, embedding E>
 
 // The squares a slider passes along every member of Ds from a square of the board, on an empty board.
 template<compass_set Ds, embedding E>
-[[nodiscard]] constexpr auto ray(index<E> i) noexcept
+[[nodiscard]] constexpr auto ray(square<E> sq) noexcept
         -> bit_board<E> const&
 {
-        return detail::ray_union_sets<E, Ds>[static_cast<std::size_t>(i) - detail::first_index<E>];
+        return detail::ray_union_sets<E, Ds>[static_cast<std::size_t>(sq) - detail::first_index<E>];
 }
 
 // The squares a slider passes along every member of Ds from a square of the board up to the first on each ray that is
@@ -149,11 +149,11 @@ template<compass_set Ds, embedding E>
 // the union with every shadow cuts all the rays at once: cheaper than cutting each ray in turn, which dctl measured.
 // https://www.chessprogramming.org/Classical_Approach
 template<compass_set Ds, embedding E>
-[[XSTD_ALWAYS_INLINE, nodiscard]] constexpr auto ray(index<E> i, bit_board<E> const& empty) noexcept
+[[XSTD_ALWAYS_INLINE, nodiscard]] constexpr auto ray(square<E> sq, bit_board<E> const& empty) noexcept
         -> bit_board<E>
 {
-        return ray<Ds>(i) ^ fold_or<Ds>([&](auto d) -> bit_board<E> {
-                       auto const blockers = ray<d()>(i) - empty;
+        return ray<Ds>(sq) ^ fold_or<Ds>([&](auto d) -> bit_board<E> {
+                       auto const blockers = ray<d()>(sq) - empty;
                        return blockers.empty() ? blockers : ray<d()>(nearest<d()>(blockers));
                });
 }

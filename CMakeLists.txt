@@ -52,7 +52,6 @@ target_sources(
         include/ludi/geom/detail/embedding.hpp
         include/ludi/geom/detail/expr.hpp
         include/ludi/geom/detail/grid.hpp
-        include/ludi/geom/detail/index.hpp
         include/ludi/geom/detail/label.hpp
         include/ludi/geom/detail/labelled.hpp
         include/ludi/geom/detail/labels/algebraic.hpp
@@ -65,6 +64,7 @@ target_sources(
         include/ludi/geom/detail/origin.hpp
         include/ludi/geom/detail/padded.hpp
         include/ludi/geom/detail/played.hpp
+        include/ludi/geom/detail/point.hpp
         include/ludi/geom/detail/ray.hpp
         include/ludi/geom/detail/ray_bits.hpp
         include/ludi/geom/detail/rect.hpp
@@ -75,7 +75,6 @@ target_sources(
         include/ludi/geom/dihedral.hpp
         include/ludi/geom/embedding.hpp
         include/ludi/geom/format.hpp
-        include/ludi/geom/index.hpp
         include/ludi/geom/labelled.hpp
         include/ludi/geom/labels.hpp
         include/ludi/geom/labels/algebraic.hpp
@@ -87,6 +86,7 @@ target_sources(
         include/ludi/geom/origin.hpp
         include/ludi/geom/padded.hpp
         include/ludi/geom/played.hpp
+        include/ludi/geom/point.hpp
         include/ludi/geom/ray.hpp
         include/ludi/geom/rect.hpp
         include/ludi/geom/region.hpp

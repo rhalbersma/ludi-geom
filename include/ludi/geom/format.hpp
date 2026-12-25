@@ -50,8 +50,8 @@ struct std::formatter<B>
                 auto const height = static_cast<std::size_t>(bounds.height());
                 for (auto row = height - 1UZ; row < height; --row) {
                         for (auto const column : std::views::iota(0UZ, width)) {
-                                if (auto const sq = bounds[(row * width) + column]; contains(board, sq)) {
-                                        std::format_to(ctx.out(), "{:>4}", ludi::geom::detail::label(board, sq, letter));
+                                if (auto const p = bounds[(row * width) + column]; contains(board, p)) {
+                                        std::format_to(ctx.out(), "{:>4}", ludi::geom::detail::label(board, p, letter));
                                 } else {
                                         std::format_to(ctx.out(), "{:>4}", "");
                                 }
@@ -86,7 +86,7 @@ struct std::formatter<ludi::geom::labelled<B>>
 
         auto format(ludi::geom::labelled<B> const& l, auto& ctx) const
         {
-                return std::format_to(ctx.out(), "{}", ludi::geom::detail::label(l.board, l.square, spec == '\0' ? std::to_underlying(l.board.labels) : spec));
+                return std::format_to(ctx.out(), "{}", ludi::geom::detail::label(l.board, l.point, spec == '\0' ? std::to_underlying(l.board.labels) : spec));
         }
 };
 
@@ -110,8 +110,8 @@ struct std::formatter<ludi::geom::embedding>
                 auto const placed = e.placed;
                 auto cells        = std::vector<std::string>(placed.size());
                 for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                        if (auto const sq = bounds[n]; e.contains(sq)) {
-                                cells[placed.index(e.oriented(sq))] = std::to_string(e[sq]);
+                        if (auto const p = bounds[n]; e.contains(p)) {
+                                cells[placed.index(e.oriented(p))] = std::to_string(e[p]);
                         }
                 }
                 auto const width  = static_cast<std::size_t>(placed.width());

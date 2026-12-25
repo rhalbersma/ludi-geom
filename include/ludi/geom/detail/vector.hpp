@@ -8,7 +8,7 @@
 
 namespace ludi::geom {
 
-// A step between squares: files to the right and ranks upward.
+// A step between points: files to the right and ranks upward.
 struct vector
 {
         int file = 0;

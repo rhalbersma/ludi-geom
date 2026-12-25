@@ -3,9 +3,9 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef LUDI_GEOM_INDEX_HPP
-#define LUDI_GEOM_INDEX_HPP
+#ifndef LUDI_GEOM_POINT_HPP
+#define LUDI_GEOM_POINT_HPP
 
-#include <ludi/geom/detail/index.hpp> // IWYU pragma: export; index
+#include <ludi/geom/detail/point.hpp> // IWYU pragma: export; point
 
-#endif // LUDI_GEOM_INDEX_HPP
+#endif // LUDI_GEOM_POINT_HPP

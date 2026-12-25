@@ -7,7 +7,7 @@
 #define LUDI_GEOM_DETAIL_LABELS_ALGEBRAIC_HPP
 
 #include <ludi/geom/detail/decimal.hpp> // from_decimal, to_decimal
-#include <ludi/geom/detail/square.hpp>  // square
+#include <ludi/geom/detail/point.hpp>   // point
 #include <stdexcept>                    // invalid_argument
 #include <string>                       // string
 #include <string_view>                  // string_view
@@ -16,7 +16,7 @@ namespace ludi::geom {
 
 // The square a name such as j10 gives: its file lettered and its rank numbered from a1, on any board.
 [[nodiscard]] constexpr auto from_algebraic(std::string_view name)
-        -> square
+        -> point
 {
         if (name.empty() or name.front() < 'a' or 'z' < name.front()) {
                 throw std::invalid_argument("an algebraic name starts with a file letter from a to z");
@@ -25,13 +25,13 @@ namespace ludi::geom {
 }
 
 // The square's algebraic name, such as j10.
-[[nodiscard]] constexpr auto to_algebraic(square sq)
+[[nodiscard]] constexpr auto to_algebraic(point p)
         -> std::string
 {
-        if (sq.file < 0 or 'z' - 'a' < sq.file) {
+        if (p.file < 0 or 'z' - 'a' < p.file) {
                 throw std::invalid_argument("an algebraic name letters files from a to z");
         }
-        return static_cast<char>('a' + sq.file) + detail::to_decimal(sq.rank + 1);
+        return static_cast<char>('a' + p.file) + detail::to_decimal(p.rank + 1);
 }
 
 } // namespace ludi::geom

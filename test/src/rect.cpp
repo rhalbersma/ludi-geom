@@ -4,8 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
+#include <ludi/geom/point.hpp>            // operator+
 #include <ludi/geom/rect.hpp>             // rect
-#include <ludi/geom/square.hpp>           // operator+
 #include <ludi/geom/vector.hpp>           // vector
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_THROW
 #include <concepts>                       // regular

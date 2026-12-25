@@ -6,8 +6,11 @@ by what a user of the library meets. The numbers are this repository's pull requ
 
 ## Unreleased
 
+- **Breaking:** `square`, a file and a rank, is now `point`, the partner of `vector`, in `<ludi/geom/point.hpp>`; and
+  `index<E>` is now `square<E>`, in `<ludi/geom/square.hpp>`. Code that still says `square` for a file and a rank stops
+  compiling, as `square` needs its embedding. The member `labelled::square` is `labelled::point`.
 - **Breaking:** `bit_board<E>` is a class rather than an alias of an xstd-bits set, so that a function template deduces
-  `E` from it. `insert` and `erase` go: `bb |= i` and `bb -= i` do their work. So do the bare shifts, for which `step`
+  `E` from it. `insert` and `erase` go: `bb |= sq` and `bb -= sq` do their work. So do the bare shifts, for which `step`
   stands, `max_size()`, and the concept `bit_board_type`. It hashes as its bits through Boost.Hash2 without a further
   header.
 - `<ludi/geom/bit_board/format.hpp>` is new: `std::format` draws a bit board as its board, an X for a member and a dot

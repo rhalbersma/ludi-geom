@@ -8,7 +8,7 @@
 
 #include <ludi/geom/bit_board.hpp>        // bit_board
 #include <ludi/geom/detail/embedding.hpp> // embedding
-#include <ludi/geom/detail/index.hpp>     // index
+#include <ludi/geom/detail/point.hpp>     // point
 #include <ludi/geom/detail/rect.hpp>      // rect
 #include <ludi/geom/detail/square.hpp>    // square
 #include <algorithm>                      // max, min
@@ -36,11 +36,11 @@ struct std::formatter<ludi::geom::bit_board<E>>
         auto format(ludi::geom::bit_board<E> const& bb, auto& ctx) const
         {
                 auto bounds = E.region.bounding_rect();
-                for (ludi::geom::index<E> const i : bb) {
-                        auto const sq    = static_cast<ludi::geom::square>(i);
+                for (ludi::geom::square<E> const sq : bb) {
+                        auto const p     = static_cast<ludi::geom::point>(sq);
                         auto const last  = bounds.offset + bounds.extent;
-                        auto const first = ludi::geom::square{.file = std::min(bounds.offset.file, sq.file), .rank = std::min(bounds.offset.rank, sq.rank)};
-                        auto const past  = ludi::geom::square{.file = std::max(last.file, sq.file + 1), .rank = std::max(last.rank, sq.rank + 1)};
+                        auto const first = ludi::geom::point{.file = std::min(bounds.offset.file, p.file), .rank = std::min(bounds.offset.rank, p.rank)};
+                        auto const past  = ludi::geom::point{.file = std::max(last.file, p.file + 1), .rank = std::max(last.rank, p.rank + 1)};
                         bounds           = ludi::geom::rect(first, past - first);
                 }
 
@@ -50,8 +50,8 @@ struct std::formatter<ludi::geom::bit_board<E>>
                                 cells[n] = '.';
                         }
                 }
-                for (ludi::geom::index<E> const i : bb) {
-                        cells[bounds.index(static_cast<ludi::geom::square>(i))] = 'X';
+                for (ludi::geom::square<E> const sq : bb) {
+                        cells[bounds.index(static_cast<ludi::geom::point>(sq))] = 'X';
                 }
 
                 auto const width  = static_cast<std::size_t>(bounds.width());

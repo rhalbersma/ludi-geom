@@ -6,22 +6,22 @@
 #ifndef LUDI_GEOM_DETAIL_LABELLED_HPP
 #define LUDI_GEOM_DETAIL_LABELLED_HPP
 
-#include <ludi/geom/detail/board.hpp>  // board
-#include <ludi/geom/detail/square.hpp> // square
+#include <ludi/geom/detail/board.hpp> // board
+#include <ludi/geom/detail/point.hpp> // point
 
 namespace ludi::geom {
 
-// A square with the board that names it, for formatting in the board's labels.
+// A point with the board that names it, for formatting in the board's labels.
 template<board B>
 struct labelled
 {
         B board;
-        ludi::geom::square square;
+        ludi::geom::point point;
 };
 
 // MSVC deduces no class template argument from an aggregate's members.
 template<board B>
-labelled(B, square) -> labelled<B>;
+labelled(B, point) -> labelled<B>;
 
 } // namespace ludi::geom
 

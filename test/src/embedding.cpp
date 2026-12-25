@@ -13,8 +13,8 @@
 #include <ludi/geom/embedding.hpp>        // embedding, least
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
 #include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/point.hpp>            // operator+, point
 #include <ludi/geom/rect.hpp>             // rect
-#include <ludi/geom/square.hpp>           // operator+, square
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL, BOOST_CHECK_NO_THROW, BOOST_CHECK_THROW
 #include <algorithm>                      // all_of, none_of
 #include <array>                          // array
@@ -50,12 +50,12 @@ constexpr auto is_minimal(auto const& b, padded pad)
         return std::ranges::none_of(d8, [&](dihedral d) -> bool { return valid_size(b, pad, d) < chosen; });
 }
 
-// Every square and every index round-trip, and contains agrees with the region and the colour played.
+// Every point and every number round-trip, and contains agrees with the region and the colour played.
 constexpr auto round_trips(embedding const& e)
 {
         auto const bounds = e.region.bounding_rect();
         for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                if (auto const sq = bounds[n]; e.contains(sq) and (e[e[sq]] != sq or not e.contains(e[sq]))) {
+                if (auto const p = bounds[n]; e.contains(p) and (e[e[p]] != p or not e.contains(e[p]))) {
                         return false;
                 }
         }
@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE(AnEvenPaddedWidthTransposesTheBoard)
         BOOST_CHECK(true);
 }
 
-BOOST_AUTO_TEST_CASE(SquaresAndIndicesRoundTrip)
+BOOST_AUTO_TEST_CASE(PointsAndNumbersRoundTrip)
 {
         static_assert(round_trips(draughts::embedded_11x10) and round_trips(draughts::embedded_13x10));
         static_assert(round_trips(least(draughts::international, padded{.right = 1})) and round_trips(least(draughts_10x12, padded{.right = 1})));
@@ -159,7 +159,7 @@ BOOST_AUTO_TEST_CASE(ConnectFourStacksItsColumnsAsTrompDoes)
         BOOST_CHECK(true);
 }
 
-// A lake has an index and coordinates, like padding, and is no square of the board.
+// A lake has a number and a point, like padding, and is no square of the board.
 BOOST_AUTO_TEST_CASE(ALakeIsAPlaceButNoSquare)
 {
         constexpr auto e    = embedding(stratego::classic, padded{.right = 1});
@@ -171,21 +171,21 @@ BOOST_AUTO_TEST_CASE(ALakeIsAPlaceButNoSquare)
 BOOST_AUTO_TEST_CASE(PaddingLiesJustOffTheBoard)
 {
         constexpr auto e = chess::embedded_10x12;
-        static_assert(e[0UZ] == square{.file = -1, .rank = -2});
-        static_assert(e[e.size() - 1] == square{.file = 8, .rank = 9});
+        static_assert(e[0UZ] == point{.file = -1, .rank = -2});
+        static_assert(e[e.size() - 1] == point{.file = 8, .rank = 9});
         static_assert(not e.contains(0UZ) and e.contains(e[from_algebraic("a1")]));
         BOOST_CHECK(true);
 }
 
-// On a chequer a square of the colour not played has no index, and at says so.
+// On a chequer a square of the colour not played has no number, and at says so.
 BOOST_AUTO_TEST_CASE(AtChecksWhatOperatorBracketsAssumes)
 {
         constexpr auto e = draughts::embedded_11x10;
         BOOST_CHECK_THROW(static_cast<void>(e.at(from_algebraic("a2"))), std::out_of_range);
-        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 11, .rank = 0})), std::out_of_range);
-        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = -1, .rank = 0})), std::out_of_range);
-        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 0, .rank = -1})), std::out_of_range);
-        BOOST_CHECK_THROW(static_cast<void>(e.at(square{.file = 0, .rank = 10})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(point{.file = 11, .rank = 0})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(point{.file = -1, .rank = 0})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(point{.file = 0, .rank = -1})), std::out_of_range);
+        BOOST_CHECK_THROW(static_cast<void>(e.at(point{.file = 0, .rank = 10})), std::out_of_range);
         BOOST_CHECK_THROW(static_cast<void>(e.at(e.size())), std::out_of_range);
 }
 
@@ -208,16 +208,16 @@ BOOST_AUTO_TEST_CASE(OppositeDirectionsHaveOppositeStrides)
         }
 }
 
-// A stride moves an index as the board's direction moves its square, whichever orientation the indices take.
+// A stride moves a number as the board's direction moves its point, whichever orientation the numbers take.
 BOOST_AUTO_TEST_CASE(StridesAnswerInTheBoardsFrame)
 {
         for (auto const& e : {draughts::embedded_11x10, least(draughts::international, padded{.right = 1}), least(draughts_10x12, padded{.right = 1}), chess::embedded_10x12, connect_four::embedded_7x7}) {
                 auto const bounds = e.region.bounding_rect();
                 for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                        auto const sq = bounds[n];
+                        auto const p = bounds[n];
                         for (auto const c : {compass::N, compass::NE, compass::E, compass::SE, compass::S, compass::SW, compass::W, compass::NW}) {
-                                if (auto const to = sq + e.direction(c); e.contains(sq) and e.contains(to)) {
-                                        BOOST_CHECK_EQUAL(static_cast<std::ptrdiff_t>(e[to]) - static_cast<std::ptrdiff_t>(e[sq]), e.stride(c));
+                                if (auto const to = p + e.direction(c); e.contains(p) and e.contains(to)) {
+                                        BOOST_CHECK_EQUAL(static_cast<std::ptrdiff_t>(e[to]) - static_cast<std::ptrdiff_t>(e[p]), e.stride(c));
                                 }
                         }
                 }
