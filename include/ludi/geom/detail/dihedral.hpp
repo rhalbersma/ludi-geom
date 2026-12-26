@@ -7,8 +7,8 @@
 #define LUDI_GEOM_DETAIL_DIHEDRAL_HPP
 
 #include <ludi/geom/detail/compass.hpp> // compass, compass_points
+#include <ludi/geom/detail/point.hpp>   // point
 #include <ludi/geom/detail/rect.hpp>    // rect
-#include <ludi/geom/detail/square.hpp>  // square
 #include <ludi/geom/detail/vector.hpp>  // vector
 #include <algorithm>                    // min
 #include <array>                        // array
@@ -116,13 +116,13 @@ inline constexpr auto dihedral_elements = 8UZ;
         return bounds;
 }
 
-// The image of a square of bounds, within the image of bounds.
-[[nodiscard]] constexpr auto apply(dihedral d, rect bounds, square s) noexcept
-        -> square
+// The image of a point of bounds, within the image of bounds.
+[[nodiscard]] constexpr auto apply(dihedral d, rect bounds, point p) noexcept
+        -> point
 {
         auto const corner = apply(d, bounds.extent - vector{.file = 1, .rank = 1});
         auto const shift  = vector{.file = std::min(corner.file, 0), .rank = std::min(corner.rank, 0)};
-        return bounds.offset + (apply(d, s - bounds.offset) - shift);
+        return bounds.offset + (apply(d, p - bounds.offset) - shift);
 }
 
 } // namespace ludi::geom

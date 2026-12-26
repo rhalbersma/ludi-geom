@@ -4,6 +4,49 @@ Each release of ludi-geom (tabula until 0.4.0), newest first. A version is a tag
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.7.0 (2026-12-26)
+
+Points and squares have the names a board game gives them, and bit boards are a class that draws itself.
+
+- **Breaking:** `square`, a file and a rank, is now `point`, the partner of `vector`, in `<ludi/geom/point.hpp>`; and
+  `index<E>` is now `square<E>`, in `<ludi/geom/square.hpp>`. Code that still says `square` for a file and a rank stops
+  compiling, as `square` needs its embedding. The member `labelled::square` is `labelled::point`.
+- **Breaking:** `bit_board<E>` is a class rather than an alias of an xstd-bits set, so that a function template deduces
+  `E` from it. `insert` and `erase` go: `bb |= sq` and `bb -= sq` do their work. So do the bare shifts, for which `step`
+  stands, `max_size()`, and the concept `bit_board_type`. It hashes as its bits through Boost.Hash2 without a further
+  header. A loop over one hands out proxies that derive from `square<E>`, so that `for (auto const sq : bb)` gives a
+  square to `step`, `ray` and `point`.
+- `<ludi/geom/bit_board/format.hpp>` is new: `std::format` draws a bit board as its board, an X for a member and a dot
+  for any other square. A member in the padding shows as well.
+- `<ludi/geom/bit_board/overlay.hpp>` is new: `layer(attacks, '*') | layer(king, 'K')` lays bit boards over one another,
+  the last on top, each with its symbol, and prints as one diagram.
+- **Breaking:** the format letter for numeric labels is `n`, no longer `d`, so that every label has its initial.
+- **Breaking:** CMake 4.2 is the oldest version that builds it, in place of 3.28.
+- `ludi::bit_board` needs xstd-bits 0.4.0, with xstd-ints 0.6.0 and xstd-misc 0.5.1. CI runs on cpp-ci v0.26.0.
+
+## 0.6.0 (2026-12-23)
+
+A namespace of its own, sets of compass points, and smaller, faster squares, as dctl's move generator asked for.
+
+- **Breaking:** the namespace is `ludi::geom`, and its internals `ludi::geom::detail`, as each ludi library's
+  namespace follows its headers' path (#104).
+- **Breaking:** the tuple algorithms are gone: they are generic, and no library uses them (#104).
+- `compass_set` is new, with `remove_if` and `transform`, and `for_each`, `any_of` and `fold_or` over one hand each
+  member to a function as a constant. `ray<Ds>(i)` is the union of a set's rays, and `ray<Ds>(i, empty)` cuts them at
+  their first blockers (#106).
+- `apply(dihedral, compass)` gives the compass point that a symmetry turns one into (#103).
+- An `index` takes the narrowest unsigned type that counts its grid's places, a byte below 256 of them (#105), and has
+  a Boost.Hash2 hook, which bit boards hash through (#108).
+- `rank` and `file` look their sets up in tables, and are empty off the board's bounds (#105).
+- `step`, `nearest` and `farthest` compute strides at compile time, which Clang did at run time (#107), and `hop_from`
+  takes two single steps in place of a double one (#106).
+- `ludi::bit_board` is built against xstd-ints v0.5.3, xstd-misc v0.4.1 and xstd-bits v0.3.1. CI runs on cpp-ci
+  v0.25.0 (#101).
+
+## 0.5.1 (2026-12-21)
+
+The library is as in 0.5.0. CLAUDE.md describes the CI queue (#100).
+
 ## 0.5.0 (2026-12-19)
 
 tabula renamed into the ludi family, its game layer handed to ludi-tree.

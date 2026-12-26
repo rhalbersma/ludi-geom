@@ -14,7 +14,7 @@ bitboards, padded or not, is one template argument away, and that a move generat
 3. [Embeddings](#3-embeddings)
 4. [Adaptors: `least`, `align` and `unique`](#4-adaptors-least-align-and-unique)
 5. [Directions and vectors](#5-directions-and-vectors)
-6. [Containers: `bit_board` and `mailbox`](#6-containers-bit_board-and-mailbox)
+6. [Containers: `bit_board` and `piece_board`](#6-containers-bit_board-and-piece_board)
 7. [`step`](#7-step)
 8. [Rays, lines, `slide`, `hop` and edge masks](#8-rays-lines-slide-hop-and-edge-masks)
 9. [Zones](#9-zones)
@@ -60,11 +60,11 @@ v0.2.0 implements only what the draughts clients need. What only chess needs wai
 | v0.2.0, for draughts | Later, for chess |
 | :-- | :-- |
 | the embedding in the board's orientation, `least`, uniform strides | `orient`, `unique`, `align` |
-| `index<E>`, `operator[]`, `at`, `contains` | `E.vector(from, to)` |
-| compass steps on a square, an index and a set; edge masks | `vector` steps for leapers and riders |
+| `square<E>`, `operator[]`, `at`, `contains` | `E.vector(from, to)` |
+| compass steps on a point, a square and a set; edge masks | `vector` steps for leapers and riders |
 | `slide`, `hop_from`, `hop_over`, `ray`, `rank`, `file` | `diagonal`, `antidiagonal`, `line`, `between` |
 | zones lifted by `squares<E>(rect)`; `symmetries(board)` | the colour sets `squares<E>(played)` |
-| `bit_board` over one or more words; `mailbox` in a pull request of its own | `convert` and its fast paths |
+| `bit_board` over one or more words; `piece_board` in a pull request of its own | `convert` and its fast paths |
 | tests on the draughts boards, including 14x14 and 23x12 | chess and xiangqi fixtures and their perft |
 
 A chequer of even padded width, with strides by row parity, waits as well: no client plays one yet.
@@ -73,14 +73,14 @@ A chequer of even padded width, with strides by row parity, waits as well: no cl
 
 | Layer | Headers | Depends on |
 | :-- | :-- | :-- |
-| Geometry | `square`, `vector`, `compass`, `rect`, `region`, `dihedral`, `played`, `origin`, `labels`, `board` | the standard library |
+| Geometry | `point`, `vector`, `compass`, `rect`, `region`, `dihedral`, `played`, `origin`, `labels`, `board` | the standard library |
 | Embedding | `embedding`, `padded`, the adaptors, `stride`, `ray` | geometry |
-| Containers | `mailbox` | embedding |
+| Containers | `piece_board` | embedding |
 | | `bit_board` | embedding, xstd-bits |
 | Game | `game/state`, `game/action`, `game/transition`, `game/game`, `game/node`, `game/perft` | the standard library |
 
-An array engine that includes the geometry, the embedding and `mailbox` never sees xstd-bits. To keep that true for the
-build as well as the headers, `bit_board` is a second CMake target, `ludi::bit_board`, which links xstd-bits; the
+An array engine that includes the geometry, the embedding and `piece_board` never sees xstd-bits. To keep that true for
+the build as well as the headers, `bit_board` is a second CMake target, `ludi::bit_board`, which links xstd-bits; the
 `ludi::geom` target keeps no dependency at all. ludi-geom then follows xstd-bits in the release order, as xstd-bits
 follows xstd-ints and xstd-misc.
 
@@ -115,16 +115,16 @@ The name is meant in its mathematical sense. An embedding carries the board's tw
 one-dimensional line of indices with holes in it, so that adjacency on the grid becomes arithmetic on the line. Three
 properties make it one, and everything below relies on them:
 
-1. **Affine.** A square's index is an affine function of its coordinates: `offset + file·sx + rank·sy` on a plain
+1. **Affine.** A square's index is an affine function of its file and rank: `offset + file·sx + rank·sy` on a plain
    board, and half of that on a chequer, whose index counts two places of a rank. A step in a compass direction
    `(df, dr)` is then one constant stride, `df·sx + dr·sy`, from whatever square it starts. That is what makes `step`,
    `slide` and the rays an addition to an index, or a shift of a whole set, rather than a table lookup.
 2. **Injective on the board.** Two squares never share an index, so an index names exactly one square, and a bit of a
-   `bit_board` or a slot of a `mailbox` one square's state.
+   `bit_board` or a slot of a `piece_board` one square's state.
 3. **Padding absorbs every step off the board.** Injectivity alone lets a step off the right edge land on a real square
    at the start of the next rank, which is why an unpadded 8x8 bitboard needs edge masks for its shifts. The padding is
-   chosen so that wherever `sq + d` leaves the board, `E[sq] + stride(d)` is no square's index: it lands on padding, on
-   a hole, or outside `[0, size())`. Being on the board is then a property of the index alone, `E.contains(i)`, and on
+   chosen so that wherever `p + d` leaves the board, `E[p] + stride(d)` is no square's index: it lands on padding, on
+   a hole, or outside `[0, size())`. Being on the board is then a property of the index alone, `E.contains(n)`, and on
    a set an `and` with `squares<E>`.
 
 A chess engine calls the array form of this a mailbox, 10x12 or 0x88; a draughts engine meets it as the ghost column
@@ -137,7 +137,7 @@ counts two places of a rank.
 
 **The board's own orientation is the default.** v0.1.0 rotated every board to the orientation spanning the fewest bits;
 that is a bitboard engine's concern and moves to the `least` adaptor. Whatever the orientation, an embedding answers in
-the board's frame: squares go in and come out in the board's coordinates, and directions are the board's.
+the board's frame: points go in and come out in the board's coordinates, and directions are the board's.
 
 **Strides are a table by row parity.** v0.1.0 rejected a chequer whose padded width is even, because its diagonal
 strides alternate from rank to rank. Those layouts are what 32-bit checkers programs use, so v0.2.0 accepts them and
@@ -152,30 +152,30 @@ On a uniform embedding the parity argument makes no difference and the code that
 instantiated.
 
 **Indices.** `size()` counts the places of the padded grid, sentinels included; `valid_size()` the span from the lowest
-square's index to the highest's. Places and indices convert both ways over the whole grid, and whether a place is one of
+square's index to the highest's. Points and indices convert both ways over the whole grid, and whether a place is one of
 the board's squares is a separate question. Access follows the standard library's split:
 
 | Member | Domain | Off the domain |
 | :-- | :-- | :-- |
-| `E[i]` | every `i < size()`: the place's coordinates, in the board's frame | a precondition, unchecked |
-| `E[sq]` | every place of the padded grid of the colour played: its index | a precondition, unchecked |
-| `E.at(i)`, `E.at(sq)` | the same as `[]` | throws `std::out_of_range` |
-| `E.contains(sq)`, `E.contains(i)` | everything | total: whether the place is one of the board's squares |
+| `E[n]` | every `n < size()`: the place's point, in the board's frame | a precondition, unchecked |
+| `E[p]` | every place of the padded grid of the colour played: its index | a precondition, unchecked |
+| `E.at(n)`, `E.at(p)` | the same as `[]` | throws `std::out_of_range` |
+| `E.contains(p)`, `E.contains(n)` | everything | total: whether the place is one of the board's squares |
 
 Here both directions are plain numbers. An embedding is a value, and its members cannot name that value as a template
-argument, so they cannot return `index<E>`; the typed layer below converts on purpose with `index<E>(sq)` and
-`square(i)`, and every table and container works in it.
+argument, so they cannot return `square<E>`; the typed layer below converts on purpose with `square<E>(p)` and
+`point(sq)`, and every table and container works in it.
 
-A place that is not a square has coordinates all the same. A border place is just off the board, at file −1 or one past
+A place that is not a square has a point all the same. A border place is just off the board, at file −1 or one past
 the last; a hole in the region, such as a lake in Stratego, is the square the region cuts out. Both answer `false` to
 `contains`, and both are walls to every operation below: steps and rays are anded with `squares<E>`, and a mailbox
 holds its sentinel there. Holes and borders are one case.
 
 **A place of the colour not played has no index.** On a chequer an index counts two places, and stands for the played
 one. `E[a2]` on a draughts board, whose a2 is light, is outside the domain of `[]`: it is not a missing square, like a
-lake, but a place the embedding never numbered, and the index arithmetic would alias it onto the place it shares an index with. So
-`E[a2]` is a precondition, `E.at(a2)` throws, and `E.contains(a2)` is `false`. Converting `E[i]` back always gives a
-played place, so `E[E[i]] == i` for every index and `E[E[sq]] == sq` for every played place.
+lake, but a place the embedding never numbered, and the index arithmetic would alias it onto the place it shares an
+index with. So `E[a2]` is a precondition, `E.at(a2)` throws, and `E.contains(a2)` is `false`. Converting `E[n]` back
+always gives a played place, so `E[E[n]] == n` for every index and `E[E[p]] == p` for every played place.
 
 As with the standard library, a precondition that fails in a constant expression does not compile, and a hardened
 build may check it at run time.
@@ -191,9 +191,9 @@ its region and the colour it plays. An endgame database stores one position for 
 On 23x12, a half turn and the top-to-bottom mirror take a1 to w12 and a12, both light, and no diagonal mirror maps the
 rectangle onto itself.
 
-An embedding also induces the key mapping xstd-bits sets are built on, squares to indices and back. It models
-`xstd::bit_index_mapping` only where the order of squares and of indices agree, which a transposing orientation breaks,
-so a square-keyed `bit_set` over it is an option rather than the default; `bit_board` keys by `index<E>`.
+An embedding also induces the key mapping xstd-bits sets are built on, points to indices and back. It models
+`xstd::bit_index_mapping` only where the order of points and of indices agree, which a transposing orientation breaks,
+so a point-keyed `bit_set` over it is an option rather than the default; `bit_board` keys by `square<E>`.
 
 ### Examples
 
@@ -224,8 +224,8 @@ values, so the adaptors are `constexpr` functions from embedding to embedding.
 | `align(e)` | widens the padding until a row is a power of two wide, so that file and rank are a mask and a shift | the orientation |
 
 `least` takes the board rather than an embedding, since the board's own orientation may be the one orientation whose
-padded width a chequer rejects. It never trades a uniform layout for a smaller split one: the 35-bit checkers layout stays 35 bits. Uniformity is
-the engine's choice, made through the padding.
+padded width a chequer rejects. It never trades a uniform layout for a smaller split one: the 35-bit checkers layout
+stays 35 bits. Uniformity is the engine's choice, made through the padding.
 
 They compose, and the order matters, since `least` can transpose the board: `align(least(e))` aligns the rows of the
 orientation `least` chose. 0x88 is `align(unique(embedding(chess, {})))`. A chess engine that scans with leading zeros
@@ -243,28 +243,40 @@ A step is along a `compass` point or along a constant `vector`, both in the boar
 The embedding turns either into a stride in its own layout, through its orientation, at compile time. An engine that
 chose `least` still writes `step<compass::N>` for the direction towards the top of the board as numbered.
 
-## 6. Containers: `bit_board` and `mailbox`
+## 6. Containers: `bit_board` and `piece_board`
 
 ```cpp
 template<embedding E>
-using bit_board = /* xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<index<E>, ..., E.valid_size()>>> */;
+class bit_board;       // over an xstd::bit_align<xstd::bit_least<basic_bit_fixed_set<square<E>, ..., E.valid_size()>>>
 
-template<embedding E, class T>
-class mailbox;         // one T per index of E; every place that is not a square holds a sentinel from construction
+template<class P, embedding E>
+class piece_board;     // one P per square of E; every place that is not on the board holds a sentinel from construction
 ```
 
-A set is xstd-bits' own choice of storage: one block of the narrowest unsigned type that holds the span, up to 64 bits,
-and beyond that an array of 64-bit blocks, two on 14x14 and three on 23x12. A step on several blocks shifts across
-them. Its keys are `index<E>`, so iteration, `front` and `back` hand out indices of the embedding.
+A bit board holds an xstd-bits set, whose choice of storage it takes: one block of the narrowest unsigned type that
+holds the span, up to 64 bits, and beyond that an array of 64-bit blocks, two on 14x14 and three on 23x12. A step on
+several blocks shifts across them. Its keys are `square<E>`, so iteration, `front` and `back` hand out squares of the
+embedding. Iteration does so through a proxy that derives from `square<E>`, so that `E` deduces from it, and whose
+address is the iterator.
 
-`bit_board` is a set: insert, erase, contains, iteration as indices, the set operators, and `squares<E>()`, the set of
-all the board's squares. On a board that plays every square, `squares<E>(played::even)` and `squares<E>(played::odd)` are
-its two colours, for a bishop's colour or a draw by insufficient material. Trimming to `valid_size()` subtracts a
-constant from every index, so strides are the same in both spaces.
+`bit_board` offers what a board needs of a set, and is a type of its own so that a function template deduces `E` from
+it. It has `contains`, its unchecked `operator[]`, `size`, `empty`, `front`, `back`, iteration as squares, comparison,
+and `|`, `^` and `-` with another bit board or with one square, which insert and erase, besides `&` with another. It has
+no shift, which would know nothing of the edges: `step` moves a whole bit board along a compass point. `squares<E>()` is
+the set of all the board's squares. On a board that plays every square, `squares<E>(played::even)` and
+`squares<E>(played::odd)` are its two colours, for a bishop's colour or a draw by insufficient material. Trimming to
+`valid_size()` subtracts a constant from every index, so strides are the same in both spaces.
+`<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its board, with whatever it holds in the padding.
 
-`mailbox` is an array: a slot per index, the slots of padding and holes holding a sentinel the engine gives with `T`'s
-type. Reading past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check.
-`operator[]` is unchecked and `at` throws, as for `std::array`.
+Both boards print as rows and columns that the embedding `E` gives, whatever they hold. What stands on a square is the
+content's own: an `X` or a dot for a bit, and for a `piece_board` the formatter of `P`. Bit boards
+lay over one another as layers, `layer(men, 'm') | layer(kings, 'K')`, each with its symbol and the last on top, which
+prints a position held as bit boards.
+
+`piece_board`, a mailbox in chess programming, pairs with `bit_board`: a piece per square where that has a bit. It is an
+array: a slot per place, the slots of padding and holes holding a sentinel the engine gives with `P`'s type. Reading
+past the board on a padded embedding, or into a lake, reads the sentinel without a bounds check. `operator[]` is
+unchecked and `at` throws, as for `std::array`.
 
 **Converting.** `convert<E2>(bit_board<E1>)` moves a set from one embedding of a board to another, square by square
 through a table built at compile time. It is how an engine hands a position between representations, and how the
@@ -273,42 +285,42 @@ perft matrix compares them.
 Both are regular values, cheap to copy where the engine copies (copy-make) and cheap to change in place where it
 undoes (make/undo). A position is the engine's struct of either.
 
-**`index<E>`.** Both containers are keyed by a strong index type, tied to its embedding:
+**`square<E>`.** Both containers are keyed by a square of their embedding: its index, as a type of its own. A `point` is
+the same square without an embedding, a file and a rank, for input, output and describing boards:
 
 ```cpp
 template<embedding E>
-class index
+class square
 {
 public:
-        index() = default;
-        constexpr explicit index(std::size_t i) noexcept;         // in from a number
-        constexpr explicit index(square sq) noexcept;             // in from a played place: E[sq]
+        square() = default;
+        constexpr explicit square(std::size_t n) noexcept;        // in from a number
+        constexpr explicit square(point p) noexcept;              // in from a played place: E[p]
         constexpr explicit operator std::size_t() const noexcept; // out to a number
-        constexpr explicit operator square() const noexcept;      // out to the place: E[i]
-        [[nodiscard]] friend auto operator<=>(index, index) -> std::strong_ordering = default;
+        constexpr explicit operator point() const noexcept;       // out to the place: E[n]
+        [[nodiscard]] friend auto operator<=>(square, square) -> std::strong_ordering = default;
 };
 ```
 
-The board-level ordinal of a square, its count among the board's squares, is `ordinal(board, sq)`, the inverse of
-`at(board, n)`. Code that brings all of `ludi::geom` into scope writes `ludi::geom::index`, as POSIX declares an
-`index` function at global scope.
+The board-level ordinal of a square, its count among the board's squares, is `ordinal(board, p)`, the inverse of
+`at(board, n)`.
 
-The type carries the embedding, so an index of one board cannot key a table or a mailbox of another, and a lookup by
-square or by number fails to compile until it is converted on purpose. `index<E>(square(i)) == i` for every index and
-`square(index<E>(sq)) == sq` for every played place. There is no arithmetic: an index moves only by `step`, which knows the stride and the edge. Iterating
-a `bit_board<E>` yields `index<E>`, so the wrap from `countr_zero` happens once, inside the container, and an engine's
-own loops never spell `index<E>(n)`; the explicit constructor is for tests, serialization and the containers
-themselves.
+The type carries the embedding, so a square of one board cannot key a table or a `piece_board` of another, and a lookup
+by point or by number fails to compile until it is converted on purpose. `square<E>(point(sq)) == sq` for every square
+and `point(square<E>(p)) == p` for every played place. There is no arithmetic: a square moves only by `step`, which
+knows the stride and the edge. Iterating a `bit_board<E>` yields `square<E>`, so the wrap from `countr_zero` happens
+once, inside the container, and an engine's own loops never spell `square<E>(n)`; the explicit constructor is for tests,
+serialization and the containers themselves.
 
 The one exception is the difference `unique` exists for: `E.vector(from, to)` returns the board-frame vector between two
-indices, total under `unique`, without opening the index to arithmetic in general.
+squares, total under `unique`, without opening the square to arithmetic in general.
 
 ## 7. `step`
 
 ```cpp
-template<auto D, int N = 1> constexpr auto step(square sq) -> square;                    // geometry
-template<auto D, int N = 1> constexpr auto step(index<E> i) -> index<E>;                 // array engines
-template<auto D, int N = 1> constexpr auto step(bit_board<E> b) -> bit_board<E>;           // bitboard engines
+template<auto D, int N = 1> constexpr auto step(point p) -> point;                       // geometry
+template<auto D, int N = 1> constexpr auto step(square<E> sq) -> square<E>;              // array engines
+template<auto D, int N = 1> constexpr auto step(bit_board<E> bb) -> bit_board<E>;          // bitboard engines
 ```
 
 `D` is a `compass` point or a `vector`; `N` counts steps and may be negative. All three are one operation: add
@@ -328,13 +340,13 @@ file component. The choice is per step: on 10x12 a knight's leap is one shift, o
 
 The guarantees:
 
-- **The set rule.** `step<D, N>(b) & squares<E>` is exactly the set of squares `N` steps along `D` from a member of `b`.
-  A padded result may carry padding bits; any intersection with a set built from the board removes them.
-- **The index rule.** `contains(E, step<D, N>(i))` holds exactly when the step stays on the board. On a padded or
+- **The set rule.** `step<D, N>(bb) & squares<E>` is exactly the set of squares `N` steps along `D` from a member of
+  `bb`. A padded result may carry padding bits; any intersection with a set built from the board removes them.
+- **The square rule.** `contains(E, step<D, N>(sq))` holds exactly when the step stays on the board. On a padded or
   aligned embedding the result is a sentinel place; on an unpadded one it is a reserved index outside the board.
-- **Agreement.** Every level agrees with the geometric `step` on squares, which needs no embedding.
+- **Agreement.** Every level agrees with the geometric `step` on points, which needs no embedding.
 
-A step on one index in a split layout looks up its row's parity: on 32-bit checkers, a shift and a mask.
+A step on one square in a split layout looks up its row's parity: on 32-bit checkers, a shift and a mask.
 
 ## 8. Rays, lines, `slide`, `hop` and edge masks
 
@@ -385,7 +397,7 @@ four lines of the compass are named, and all are in the board's frame, so a rank
 | `between<E>(a, b)` | the squares strictly between `a` and `b` on their line | castling paths, blocking checks |
 
 ```cpp
-rank<E>(sq.rank) == ray<E, compass::W>(sq) | single(sq) | ray<E, compass::E>(sq)
+rank<E>(point(sq).rank) == ray<E, compass::W>(sq) | single(sq) | ray<E, compass::E>(sq)
 between<E>(a, b) == ray<E, d>(a) & ray<E, opposite(d)>(b)   // d the direction from a to b
 ```
 
@@ -405,9 +417,9 @@ loops. `fold_or` calls every member and joins the answers with `|`, a union of s
 A set's rays are a table too, and the rays cut at their first blocker take one run:
 
 ```cpp
-ray<Ds>(i) == fold_or<Ds>([&](auto d) { return ray<d()>(i); })
-ray<Ds>(i, empty) == ray<Ds>(i) ^ fold_or<Ds>([&](auto d) {   // the classical approach
-        auto const blockers = ray<d()>(i) - empty;
+ray<Ds>(sq) == fold_or<Ds>([&](auto d) { return ray<d()>(sq); })
+ray<Ds>(sq, empty) == ray<Ds>(sq) ^ fold_or<Ds>([&](auto d) {   // the classical approach
+        auto const blockers = ray<d()>(sq) - empty;
         return blockers.empty() ? blockers : ray<d()>(nearest<d()>(blockers));
 })
 ```
@@ -416,29 +428,29 @@ A blocker's own ray is the shadow it casts and lies within the union, so one xor
 
 **Meaning in the board's frame, lookup by index.** What a table means is fixed in the board's frame: a direction is a
 compass point or a vector of the board, and a rank is a rank of the board. Where it is stored is the embedding's: each
-table has one entry per index, and is looked up by `index<E>`, the key an engine already holds after taking a square
-out of a bitboard with `countr_zero` or reading one from a mailbox. A `square` overload converts with `index<E>(sq)` and
-looks up the same entry; it is for setup and tests, and costs nothing in a constant expression.
+table has one entry per index, and is looked up by `square<E>`, the key an engine already holds after taking a square
+out of a bitboard with `countr_zero` or reading one from a `piece_board`. A `point` overload converts with
+`square<E>(p)` and looks up the same entry; it is for setup and tests, and costs nothing in a constant expression.
 
 ```cpp
-template<embedding E, auto D> constexpr auto ray(index<E> i) -> bit_board<E>;           // the engine's lookup
-template<embedding E, auto D> constexpr auto ray(square sq) -> bit_board<E>;            // ray<E, D>(index<E>(sq))
+template<embedding E, auto D> constexpr auto ray(square<E> sq) -> bit_board<E>;         // the engine's lookup
+template<embedding E, auto D> constexpr auto ray(point p) -> bit_board<E>;              // ray<E, D>(square<E>(p))
 template<embedding E>         constexpr auto rank(int r) -> bit_board<E>;               // a rank of the board
-template<embedding E>         constexpr auto rank_of(index<E> i) -> bit_board<E>;       // the rank through an index
+template<embedding E>         constexpr auto rank_of(square<E> sq) -> bit_board<E>;     // the rank through a square
 ```
 
 The board-frame meaning is what keeps the tables right under every adaptor: under `least` an 11x10 board is
 transposed, and `rank<E>(r)` is a column of the embedding, yet the caller writes the same rank and gets the same
-squares. The two frames meet only inside the table's construction, which goes through `index` and `operator[]` once
+squares. The two frames meet only inside the table's construction, which goes through `square` and `operator[]` once
 per entry at compile time. A table over a padded embedding has entries for the padding indices too, empty sets, so a
 lookup needs no bounds check; whether to store them or to offset by the first valid index is a measurement.
 
 ## 9. Zones
 
 A zone is a set of squares a rule singles out: the promotion ranks, the squares a side sets up on, the shogi ranks a
-pawn may not be dropped on, xiangqi's river and palace. ludi-geom does not name them, as it does not name pieces: a zone is
-a `rect` the variant declares, in the board's coordinates. A `region` will not do, since it describes a whole board and
-starts at a1; a zone that is no rectangle is the union of the bitboards of rects.
+pawn may not be dropped on, xiangqi's river and palace. ludi-geom does not name them, as it does not name pieces: a zone
+is a `rect` the variant declares, in the board's coordinates. A `region` will not do, since it describes a whole board
+and starts at a1; a zone that is no rectangle is the union of the bitboards of rects.
 
 ```cpp
 inline constexpr auto promotion = rect("a10", "j10"); // international draughts
@@ -458,7 +470,7 @@ side's is its image under the symmetry the variant names:
 
 The two agree on every zone that is itself symmetric about the centre file, which most are; they differ only on zones
 that are not, such as chess's castling squares. The image of a rect is the rect between the images of its corners under
-`apply(d, bounds, sq)`, which already exists, so this needs no new code.
+`apply(d, bounds, p)`, which already exists, so this needs no new code.
 
 **Played squares filter themselves.** A draughts zone is written as whole ranks, and lifting it to an embedding keeps
 only the squares the board plays: the 40 squares of four ranks become the 20 a side sets up on.
@@ -473,7 +485,7 @@ only the squares the board plays: the 40 squares of four ranks become the 20 a s
 | A xiangqi general stays in the palace | `targets & palace` |
 | No pawn dropped on the last rank | `empty & ~no_drop` |
 
-An array engine tests membership with the same bitboard, or a `mailbox<E, bool>` built from the zone; either way the
+An array engine tests membership with the same bitboard, or a `piece_board<bool, E>` built from the zone; either way the
 zone is declared once.
 
 **What is not a zone.** Castling is named squares and a path: the king's and rook's squares before and after, and
@@ -499,12 +511,12 @@ under the same symmetry, and need no helper of their own.
 **ludi-geom's own.** For every embedding in its fixtures (the table in section 3 and the chess and draughts boards of
 `test/include/games/`), every direction and vector, and every square:
 
-- `step` on a set, on an index and on a square agree;
-- the set rule and the index rule hold;
+- `step` on a set, on a square and on a point agree;
+- the set rule and the square rule hold;
 - `ray` equals `slide` through an empty board;
 - `hop_from` and `hop_over` agree with two single steps on every square;
 - `rank` and `file` through a square equal its two opposite rays and the square;
-- `E[E[i]] == i` for every index and `E[E[sq]] == sq` for every played place, and `contains` agrees with the region;
+- `E[E[n]] == n` for every index and `E[E[p]] == p` for every played place, and `contains` agrees with the region;
 - `symmetries` of each draughts board is the subgroup above, and each element maps its region and colour onto themselves;
 - each draughts zone lifts to the set its rule expects, the setup zones to 20 squares a side, and the second side's
   zone is the first's image under the game's symmetry;
@@ -521,7 +533,7 @@ varies one value at a time from the baseline, on a few positions at modest depth
 | Axis | Values |
 | :-- | :-- |
 | Embedding | `least`, the board's orientation, unpadded; later `unique`, `align` and split strides |
-| Container | `bit_board`, `mailbox`, and bitboard state with array-style stepping |
+| Container | `bit_board`, `piece_board`, and bitboard state with array-style stepping |
 | Piece encoding | dctl's five positions, and an array of codes |
 | Advance | copy-make, make/undo, direct successors |
 
@@ -574,9 +586,14 @@ In v0.6.0:
   and `ray<Ds>(i)` and `ray<Ds>(i, empty)`, a set's rays and those rays cut at their first blockers. dctl's directions,
   its fold and its flying king's moves are these.
 
-The order of work puts dctl first: `index<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`; then dctl
-ported onto them, whose perft must match the published counts and run no slower than dctl does today; then `mailbox`,
-in a pull request of its own, with dctl's array generator as its client.
+In v0.7.0:
+
+- `square`, a file and a rank, becomes `point`, the partner of `vector`; `index<E>` becomes `square<E>`.
+- `bit_board<E>` is a class, and has a formatter.
+
+The order of work puts dctl first: `square<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`;
+then dctl ported onto them, whose perft must match the published counts and run no slower than dctl does today; then
+`piece_board`, in a pull request of its own, with dctl's array generator as its client.
 
 Later, with a chess client: `orient`, `align`, `unique` and `E.vector`, `vector` steps, `diagonal`, `antidiagonal`,
 `line` and `between`, the colour sets, `convert`, and chequers of even padded width.

@@ -104,9 +104,9 @@ BOOST_AUTO_TEST_CASE(NumericAndAlgebraicRoundTrip)
 {
         for (auto const& b : {draughts::international, draughts::italian, draughts::portuguese, draughts::russian, draughts::mertens_cut_j10, draughts::mertens_add_k9}) {
                 for (auto const n : std::views::iota(0UZ, size(b))) {
-                        auto const sq = at(b, n);
-                        BOOST_CHECK(from_numeric(b, to_numeric(b, sq)) == sq);
-                        BOOST_CHECK(from_algebraic(to_algebraic(sq)) == sq);
+                        auto const p = at(b, n);
+                        BOOST_CHECK(from_numeric(b, to_numeric(b, p)) == p);
+                        BOOST_CHECK(from_algebraic(to_algebraic(p)) == p);
                 }
         }
 }

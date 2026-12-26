@@ -12,9 +12,9 @@
 #include <ludi/geom/detail/grid.hpp>     // apply, grid
 #include <ludi/geom/detail/padded.hpp>   // padded
 #include <ludi/geom/detail/played.hpp>   // played
+#include <ludi/geom/detail/point.hpp>    // operator+, point
 #include <ludi/geom/detail/rect.hpp>     // rect
 #include <ludi/geom/detail/region.hpp>   // region
-#include <ludi/geom/detail/square.hpp>   // operator+, square
 #include <ludi/geom/detail/vector.hpp>   // vector
 #include <algorithm>                     // max, min
 #include <array>                         // array
@@ -78,31 +78,31 @@ struct embedding
                 return placed.height() + padded.top + padded.bottom;
         }
 
-        // Whether the square is one of the board's.
-        [[nodiscard]] constexpr auto contains(square sq) const noexcept
+        // Whether the point is one of the board's squares.
+        [[nodiscard]] constexpr auto contains(point p) const noexcept
                 -> bool
         {
-                return region.contains(sq) and detail::grid{.rect = region.bounding_rect(), .played = played}.plays(sq);
+                return region.contains(p) and detail::grid{.rect = region.bounding_rect(), .played = played}.plays(p);
         }
 
-        // Whether the index stands for one of the board's squares.
+        // Whether the number stands for one of the board's squares.
         [[nodiscard]] constexpr auto contains(std::size_t i) const noexcept
                 -> bool
         {
                 return i < size() and contains((*this)[i]);
         }
 
-        // The index of a place of the padded grid of the colour played.
-        [[nodiscard]] constexpr auto operator[](square sq) const noexcept
+        // The number of a point of the padded grid of the colour played.
+        [[nodiscard]] constexpr auto operator[](point p) const noexcept
                 -> std::size_t
         {
-                auto const [file, rank] = offset(oriented(sq));
+                auto const [file, rank] = offset(oriented(p));
                 return place(file, rank);
         }
 
-        // The place an index stands for, in the board's frame: off the board for padding, the cut square for a hole.
+        // The point a number stands for, in the board's frame: off the board for padding, the cut square for a hole.
         [[nodiscard]] constexpr auto operator[](std::size_t i) const noexcept
-                -> square
+                -> point
         {
                 if (played == ludi::geom::played::all) {
                         return coordinates(i);
@@ -113,19 +113,19 @@ struct embedding
         }
 
         // As operator[], or std::out_of_range off the padded grid of the colour played.
-        [[nodiscard]] constexpr auto at(square sq) const
+        [[nodiscard]] constexpr auto at(point p) const
                 -> std::size_t
         {
-                auto const [file, rank] = offset(oriented(sq));
-                if (file < 0 or file >= width() or rank < 0 or rank >= height() or (played != ludi::geom::played::all and parity(sq) != std::to_underlying(played))) {
-                        throw std::out_of_range("the square is no place of the embedding's grid of the colour played");
+                auto const [file, rank] = offset(oriented(p));
+                if (file < 0 or file >= width() or rank < 0 or rank >= height() or (played != ludi::geom::played::all and parity(p) != std::to_underlying(played))) {
+                        throw std::out_of_range("the point is no place of the embedding's grid of the colour played");
                 }
                 return place(file, rank);
         }
 
         // As operator[], or std::out_of_range past the padded grid.
         [[nodiscard]] constexpr auto at(std::size_t i) const
-                -> square
+                -> point
         {
                 if (i >= size()) {
                         throw std::out_of_range("the index is past the embedding's grid");
@@ -140,7 +140,7 @@ struct embedding
                 return place(width() - 1, height() - 1) + 1;
         }
 
-        // The span of indices from the lowest square's to the highest's.
+        // The span of numbers from the lowest square's to the highest's.
         [[nodiscard]] constexpr auto valid_size() const noexcept
                 -> std::size_t
         {
@@ -148,9 +148,9 @@ struct embedding
                 auto first        = std::numeric_limits<std::size_t>::max();
                 auto last         = 0UZ;
                 for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                        if (auto const sq = bounds[n]; contains(sq)) {
-                                first = std::min(first, (*this)[sq]);
-                                last  = std::max(last, (*this)[sq]);
+                        if (auto const p = bounds[n]; contains(p)) {
+                                first = std::min(first, (*this)[p]);
+                                last  = std::max(last, (*this)[p]);
                         }
                 }
                 return last - first + 1;
@@ -175,7 +175,7 @@ struct embedding
                 };
         }
 
-        // How far each direction's step moves an index.
+        // How far each direction's step moves a square's number.
         [[nodiscard]] constexpr auto strides() const noexcept
                 -> std::array<std::ptrdiff_t, compass_points>
         {
@@ -200,11 +200,11 @@ struct embedding
                 return strides()[std::to_underlying(c)];
         }
 
-        // Where a square of the board's frame lies in the embedding's orientation, within the oriented bounds.
-        [[nodiscard]] constexpr auto oriented(square sq) const noexcept
-                -> square
+        // Where a point of the board's frame lies in the embedding's orientation, within the oriented bounds.
+        [[nodiscard]] constexpr auto oriented(point p) const noexcept
+                -> point
         {
-                return apply(orientation, region.bounding_rect(), sq);
+                return apply(orientation, region.bounding_rect(), p);
         }
 
 private:
@@ -214,32 +214,32 @@ private:
                 return apply(orientation, detail::grid{.rect = region.bounding_rect(), .played = played}).played;
         }
 
-        // The colour of a square, for squares off the board as well.
-        [[nodiscard]] static constexpr auto parity(square sq) noexcept
+        // The colour of a point, for points off the board as well.
+        [[nodiscard]] static constexpr auto parity(point p) noexcept
                 -> int
         {
-                return (((sq.file + sq.rank) % 2) + 2) % 2;
+                return (((p.file + p.rank) % 2) + 2) % 2;
         }
 
-        // An oriented square as the file and rank of its place in the padded grid.
-        [[nodiscard]] constexpr auto offset(square oriented_square) const noexcept
-                -> square
+        // An oriented point as the file and rank of its place in the padded grid.
+        [[nodiscard]] constexpr auto offset(point oriented_point) const noexcept
+                -> point
         {
                 auto const corner = placed.offset;
-                return {.file = oriented_square.file - corner.file + padded.left, .rank = oriented_square.rank - corner.rank + padded.bottom};
+                return {.file = oriented_point.file - corner.file + padded.left, .rank = oriented_point.rank - corner.rank + padded.bottom};
         }
 
-        // The board-frame square of the place at this position along the padded grid's line.
+        // The board-frame point of the place at this position along the padded grid's line.
         [[nodiscard]] constexpr auto coordinates(std::size_t linear) const noexcept
-                -> square
+                -> point
         {
                 auto const w      = static_cast<std::size_t>(width());
                 auto const corner = placed.offset;
-                auto const spot   = square{.file = corner.file + static_cast<int>(linear % w) - padded.left, .rank = corner.rank + static_cast<int>(linear / w) - padded.bottom};
+                auto const spot   = point{.file = corner.file + static_cast<int>(linear % w) - padded.left, .rank = corner.rank + static_cast<int>(linear / w) - padded.bottom};
                 return apply(inverse(orientation), placed, spot);
         }
 
-        // The index of a place of the padded grid, which a chequer halves, its played places all of one parity.
+        // The number of a place of the padded grid, which a chequer halves, its played places all of one parity.
         [[nodiscard]] constexpr auto place(int file, int rank) const noexcept
                 -> std::size_t
         {
@@ -248,7 +248,7 @@ private:
         }
 };
 
-// The board in the orientation, among the eight, whose uniform strides span the fewest indices.
+// The board in the orientation, among the eight, whose uniform strides span the fewest numbers.
 template<board B>
 [[nodiscard]] constexpr auto least(B const& b, padded pad = {})
         -> embedding

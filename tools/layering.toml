@@ -6,4 +6,4 @@ root = "include/ludi/geom"
 # The bottom: every definition more than one public header needs. It includes no public header.
 shared = "detail"
 # Public fronts over the shared folder, never over one another: each top-level header, and the two folders.
-layers = ["labels", "bit_board", "board", "compass", "compass_set", "dihedral", "embedding", "fold", "format", "index", "labelled", "origin", "padded", "played", "ray", "rect", "region", "square", "step", "symmetries", "vector"]
+layers = ["labels", "bit_board", "board", "compass", "compass_set", "dihedral", "embedding", "fold", "format", "labelled", "origin", "padded", "played", "point", "ray", "rect", "region", "square", "step", "symmetries", "vector"]

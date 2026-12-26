@@ -11,8 +11,8 @@
 #include <ludi/geom/embedding.hpp>        // embedding, least
 #include <ludi/geom/labels/algebraic.hpp> // from_algebraic
 #include <ludi/geom/padded.hpp>           // padded
+#include <ludi/geom/point.hpp>            // point
 #include <ludi/geom/ray.hpp>              // rays
-#include <ludi/geom/square.hpp>           // square
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <algorithm>                      // equal
 #include <array>                          // array
@@ -26,7 +26,7 @@ using namespace games;
 BOOST_AUTO_TEST_SUITE(Ray)
 
 template<embedding E>
-constexpr auto ray_of(square from, compass c) noexcept -> auto const&
+constexpr auto ray_of(point from, compass c) noexcept -> auto const&
 {
         return rays<E>[std::to_underlying(c)][E[from]];
 }

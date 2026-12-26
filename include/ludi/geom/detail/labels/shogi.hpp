@@ -8,7 +8,7 @@
 
 #include <ludi/geom/detail/board.hpp>   // board
 #include <ludi/geom/detail/decimal.hpp> // from_decimal, to_decimal
-#include <ludi/geom/detail/square.hpp>  // square
+#include <ludi/geom/detail/point.hpp>   // point
 #include <stdexcept>                    // invalid_argument
 #include <string>                       // string
 #include <string_view>                  // string_view
@@ -17,18 +17,18 @@ namespace ludi::geom {
 
 // The square's shogi name, such as 7f: its file numbered from the right and its rank lettered from the top.
 template<board B>
-[[nodiscard]] constexpr auto to_shogi(B const& b, square sq)
+[[nodiscard]] constexpr auto to_shogi(B const& b, point p)
         -> std::string
 {
         auto const bounds = b.region.bounding_rect();
         auto const end    = bounds.offset + bounds.extent;
-        return detail::to_decimal(end.file - sq.file) + static_cast<char>('a' + (end.rank - 1 - sq.rank));
+        return detail::to_decimal(end.file - p.file) + static_cast<char>('a' + (end.rank - 1 - p.rank));
 }
 
 // The square a shogi name such as 7f gives on the board.
 template<board B>
 [[nodiscard]] constexpr auto from_shogi(B const& b, std::string_view name)
-        -> square
+        -> point
 {
         if (name.empty() or name.back() < 'a' or 'z' < name.back()) {
                 throw std::invalid_argument("a shogi name ends with a rank letter from a to z");

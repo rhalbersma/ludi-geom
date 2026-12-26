@@ -10,8 +10,8 @@
 #include <ludi/geom/detail/labels/labels.hpp> // labels
 #include <ludi/geom/detail/origin.hpp>        // origin
 #include <ludi/geom/detail/played.hpp>        // played
+#include <ludi/geom/detail/point.hpp>         // point
 #include <ludi/geom/detail/region.hpp>        // region
-#include <ludi/geom/detail/square.hpp>        // square
 #include <concepts>                           // same_as
 #include <cstddef>                            // size_t
 #include <ranges>                             // iota
@@ -28,12 +28,12 @@ concept board = requires (B const& b) {
         { b.labels } -> std::same_as<labels const&>;
 };
 
-// Whether the board plays on the square: its region holds it, and it has the colour played.
+// Whether the board plays on the point: its region holds it, and it has the colour played.
 template<board B>
-[[nodiscard]] constexpr auto contains(B const& b, square sq) noexcept
+[[nodiscard]] constexpr auto contains(B const& b, point p) noexcept
         -> bool
 {
-        return b.region.contains(sq) and detail::grid{.rect = b.region.bounding_rect(), .played = b.played}.plays(sq);
+        return b.region.contains(p) and detail::grid{.rect = b.region.bounding_rect(), .played = b.played}.plays(p);
 }
 
 // The number of squares the board plays on.
@@ -51,12 +51,12 @@ template<board B>
 
 // The squares the board plays on before this one, rank by rank from the bottom left.
 template<board B>
-[[nodiscard]] constexpr auto ordinal(B const& b, square sq) noexcept
+[[nodiscard]] constexpr auto ordinal(B const& b, point p) noexcept
         -> std::size_t
 {
         auto const bounds = b.region.bounding_rect();
         auto count        = 0UZ;
-        for (auto const n : std::views::iota(0UZ, bounds.index(sq))) {
+        for (auto const n : std::views::iota(0UZ, bounds.index(p))) {
                 count += contains(b, bounds[n]) ? 1UZ : 0UZ;
         }
         return count;
@@ -65,12 +65,12 @@ template<board B>
 // The square the board plays on with n such squares before it.
 template<board B>
 [[nodiscard]] constexpr auto at(B const& b, std::size_t n)
-        -> square
+        -> point
 {
         auto const bounds = b.region.bounding_rect();
         for (auto const k : std::views::iota(0UZ, bounds.size())) {
-                if (auto const sq = bounds[k]; contains(b, sq) and n-- == 0) {
-                        return sq;
+                if (auto const p = bounds[k]; contains(b, p) and n-- == 0) {
+                        return p;
                 }
         }
         throw std::out_of_range("a board plays on fewer squares than that");

@@ -13,7 +13,7 @@
 #include <ludi/geom/detail/labels/numeric.hpp>    // to_numeric
 #include <ludi/geom/detail/labels/othello.hpp>    // to_othello
 #include <ludi/geom/detail/labels/shogi.hpp>      // to_shogi
-#include <ludi/geom/detail/square.hpp>            // square
+#include <ludi/geom/detail/point.hpp>             // point
 #include <format>                                 // format_error
 #include <string>                                 // string, to_string
 #include <utility>                                // to_underlying
@@ -29,20 +29,20 @@ namespace ludi::geom::detail {
 
 // The square's label as the spec's letter asks for it.
 template<board B>
-[[nodiscard]] auto label(B const& b, square sq, char spec)
+[[nodiscard]] auto label(B const& b, point p, char spec)
         -> std::string
 {
         switch (spec) {
                 case std::to_underlying(labels::algebraic):
-                        return to_algebraic(sq);
+                        return to_algebraic(p);
                 case std::to_underlying(labels::battleship):
-                        return to_battleship(b, sq);
+                        return to_battleship(b, p);
                 case std::to_underlying(labels::numeric):
-                        return std::to_string(to_numeric(b, sq));
+                        return std::to_string(to_numeric(b, p));
                 case std::to_underlying(labels::othello):
-                        return to_othello(b, sq);
+                        return to_othello(b, p);
                 case std::to_underlying(labels::shogi):
-                        return to_shogi(b, sq);
+                        return to_shogi(b, p);
                 default:
                         throw std::format_error("a label is a, b, d, o or s");
         }

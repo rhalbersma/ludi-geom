@@ -8,7 +8,7 @@
 
 #include <ludi/geom/detail/board.hpp>   // board
 #include <ludi/geom/detail/decimal.hpp> // from_decimal, to_decimal
-#include <ludi/geom/detail/square.hpp>  // square
+#include <ludi/geom/detail/point.hpp>   // point
 #include <stdexcept>                    // invalid_argument
 #include <string>                       // string
 #include <string_view>                  // string_view
@@ -17,18 +17,18 @@ namespace ludi::geom {
 
 // The square's Battleship name, such as B7: its row lettered from the top and its column numbered from the left.
 template<board B>
-[[nodiscard]] constexpr auto to_battleship(B const& b, square sq)
+[[nodiscard]] constexpr auto to_battleship(B const& b, point p)
         -> std::string
 {
         auto const bounds = b.region.bounding_rect();
         auto const top    = bounds.offset.rank + bounds.height() - 1;
-        return static_cast<char>('A' + (top - sq.rank)) + detail::to_decimal(sq.file - bounds.offset.file + 1);
+        return static_cast<char>('A' + (top - p.rank)) + detail::to_decimal(p.file - bounds.offset.file + 1);
 }
 
 // The square a Battleship name such as B7 gives on the board.
 template<board B>
 [[nodiscard]] constexpr auto from_battleship(B const& b, std::string_view name)
-        -> square
+        -> point
 {
         if (name.empty() or name.front() < 'A' or 'Z' < name.front()) {
                 throw std::invalid_argument("a Battleship name starts with a row letter from A to Z");

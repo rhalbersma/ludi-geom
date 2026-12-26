@@ -25,7 +25,7 @@ BOOST_AUTO_TEST_SUITE(Format)
 
 BOOST_AUTO_TEST_CASE(TheDefaultLabelsAreTheBoardsOwn)
 {
-        BOOST_CHECK_EQUAL(std::format("{}", draughts::nano), std::format("{:d}", draughts::nano));
+        BOOST_CHECK_EQUAL(std::format("{}", draughts::nano), std::format("{:n}", draughts::nano));
         BOOST_CHECK_EQUAL(std::format("{}", shogi::minishogi), std::format("{:s}", shogi::minishogi));
         BOOST_CHECK_EQUAL(std::format("{}", chess::standard), std::format("{:a}", chess::standard));
 }
@@ -38,8 +38,8 @@ BOOST_AUTO_TEST_CASE(AnEmbeddingPrintsItsBitsInItsOwnOrientation)
 
 BOOST_AUTO_TEST_CASE(DraughtsLabelsNumberFromTheOrigin)
 {
-        BOOST_CHECK_EQUAL(std::format("{:d}", draughts::nano), "       1       2\n   3       4    \n       5       6\n   7       8    \n");
-        auto const portuguese = std::format("{:d}", draughts::portuguese);
+        BOOST_CHECK_EQUAL(std::format("{:n}", draughts::nano), "       1       2\n   3       4    \n       5       6\n   7       8    \n");
+        auto const portuguese = std::format("{:n}", draughts::portuguese);
         BOOST_CHECK_EQUAL(portuguese.substr(portuguese.size() - 33), "       4       3       2       1\n");
 }
 
@@ -91,15 +91,15 @@ BOOST_AUTO_TEST_CASE(ASquareFormatsInItsBoardsLabels)
 BOOST_AUTO_TEST_CASE(AFormatSpecIsOneLetterOfTheLabels)
 {
         auto board = draughts::nano;
-        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:n}", std::make_format_args(board))), std::format_error);
-        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:dd}", std::make_format_args(board))), std::format_error);
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:d}", std::make_format_args(board))), std::format_error);
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:nn}", std::make_format_args(board))), std::format_error);
 }
 
 BOOST_AUTO_TEST_CASE(ALabelledSquaresSpecIsOneLetterOfTheLabels)
 {
         auto const j10 = ludi::geom::labelled{draughts::international, ludi::geom::from_algebraic("j10")};
-        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:n}", std::make_format_args(j10))), std::format_error);
-        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:dd}", std::make_format_args(j10))), std::format_error);
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:d}", std::make_format_args(j10))), std::format_error);
+        BOOST_CHECK_THROW(static_cast<void>(std::vformat("{:nn}", std::make_format_args(j10))), std::format_error);
 }
 
 BOOST_AUTO_TEST_CASE(AnEmbeddingTakesNoSpec)
@@ -112,7 +112,7 @@ BOOST_AUTO_TEST_CASE(AnEmbeddingTakesNoSpec)
 BOOST_AUTO_TEST_CASE(AParseStopsAtTheEndOfItsContext)
 {
         auto const j10 = ludi::geom::labelled{draughts::international, ludi::geom::from_algebraic("j10")};
-        for (auto const spec : {std::string_view(), std::string_view("d")}) {
+        for (auto const spec : {std::string_view(), std::string_view("n")}) {
                 auto board_ctx = std::format_parse_context(spec);
                 BOOST_CHECK(std::formatter<std::remove_cvref_t<decltype(draughts::nano)>>().parse(board_ctx) == board_ctx.end());
                 auto square_ctx = std::format_parse_context(spec);

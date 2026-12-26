@@ -8,27 +8,27 @@
 
 #include <ludi/geom/detail/compass.hpp>   // compass
 #include <ludi/geom/detail/embedding.hpp> // embedding
-#include <ludi/geom/detail/index.hpp>     // index
-#include <ludi/geom/detail/square.hpp>    // operator+, square
+#include <ludi/geom/detail/point.hpp>     // operator+, point
+#include <ludi/geom/detail/square.hpp>    // square
 #include <cstddef>                        // ptrdiff_t, size_t
 
 namespace ludi::geom {
 
 // N steps along a compass point of the board, the orthogonal ones two squares long on a chequer.
 template<compass D, int N = 1>
-[[nodiscard]] constexpr auto step(embedding const& e, square sq) noexcept
-        -> square
+[[nodiscard]] constexpr auto step(embedding const& e, point p) noexcept
+        -> point
 {
-        return sq + (N * e.direction(D));
+        return p + (N * e.direction(D));
 }
 
 // N steps along a compass point of the board, as an addition of N strides; the place reached lies in the padded grid.
 template<compass D, int N = 1, embedding E>
-[[nodiscard]] constexpr auto step(index<E> i) noexcept
-        -> index<E>
+[[nodiscard]] constexpr auto step(square<E> sq) noexcept
+        -> square<E>
 {
         constexpr auto stride = static_cast<std::ptrdiff_t>(N) * E.stride(D);
-        return index<E>(static_cast<std::size_t>(static_cast<std::ptrdiff_t>(static_cast<std::size_t>(i)) + stride));
+        return square<E>(static_cast<std::size_t>(static_cast<std::ptrdiff_t>(static_cast<std::size_t>(sq)) + stride));
 }
 
 } // namespace ludi::geom

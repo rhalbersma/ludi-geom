@@ -6,16 +6,17 @@
 #ifndef LUDI_GEOM_FORMAT_HPP
 #define LUDI_GEOM_FORMAT_HPP
 
-#include <ludi/geom/detail/board.hpp>     // board, contains
-#include <ludi/geom/detail/embedding.hpp> // embedding
-#include <ludi/geom/detail/label.hpp>     // is_label_spec, label
-#include <ludi/geom/detail/labelled.hpp>  // labelled
-#include <cstddef>                        // size_t
-#include <format>                         // format_error, format_to, formatter
-#include <ranges>                         // iota
-#include <string>                         // to_string
-#include <utility>                        // to_underlying
-#include <vector>                         // vector
+#include <ludi/geom/detail/board.hpp>       // board, contains
+#include <ludi/geom/detail/embedding.hpp>   // embedding
+#include <ludi/geom/detail/format_rows.hpp> // format_rows
+#include <ludi/geom/detail/label.hpp>       // is_label_spec, label
+#include <ludi/geom/detail/labelled.hpp>    // labelled
+#include <ludi/geom/detail/point.hpp>       // point
+#include <format>                           // format_error, format_to, formatter
+#include <ranges>                           // iota
+#include <string>                           // string, to_string
+#include <utility>                          // to_underlying
+#include <vector>                           // vector
 
 // A board renders rank by rank from the top, each square it plays on as its label.
 // Specializing std::formatter on a program-defined type is the only mechanism
@@ -33,7 +34,7 @@ struct std::formatter<B>
                 if (it != ctx.end() and *it != '}') {
                         spec = *it++;
                         if (not ludi::geom::detail::is_label_spec(spec)) {
-                                throw std::format_error("a board's format spec is a, b, d or s");
+                                throw std::format_error("a board's format spec is a, b, n, o or s");
                         }
                 }
                 if (it != ctx.end() and *it != '}') {
@@ -45,20 +46,9 @@ struct std::formatter<B>
         auto format(B const& board, auto& ctx) const
         {
                 auto const letter = spec == '\0' ? std::to_underlying(board.labels) : spec;
-                auto const bounds = board.region.bounding_rect();
-                auto const width  = static_cast<std::size_t>(bounds.width());
-                auto const height = static_cast<std::size_t>(bounds.height());
-                for (auto row = height - 1UZ; row < height; --row) {
-                        for (auto const column : std::views::iota(0UZ, width)) {
-                                if (auto const sq = bounds[(row * width) + column]; contains(board, sq)) {
-                                        std::format_to(ctx.out(), "{:>4}", ludi::geom::detail::label(board, sq, letter));
-                                } else {
-                                        std::format_to(ctx.out(), "{:>4}", "");
-                                }
-                        }
-                        std::format_to(ctx.out(), "\n");
-                }
-                return ctx.out();
+                return ludi::geom::detail::format_rows(ctx.out(), board.region.bounding_rect(), 4, [&](ludi::geom::point p) -> std::string {
+                        return contains(board, p) ? ludi::geom::detail::label(board, p, letter) : std::string();
+                });
         }
 };
 
@@ -75,7 +65,7 @@ struct std::formatter<ludi::geom::labelled<B>>
                 if (it != ctx.end() and *it != '}') {
                         spec = *it++;
                         if (not ludi::geom::detail::is_label_spec(spec)) {
-                                throw std::format_error("a labelled square's format spec is a, b, d or s");
+                                throw std::format_error("a labelled square's format spec is a, b, n, o or s");
                         }
                 }
                 if (it != ctx.end() and *it != '}') {
@@ -86,7 +76,7 @@ struct std::formatter<ludi::geom::labelled<B>>
 
         auto format(ludi::geom::labelled<B> const& l, auto& ctx) const
         {
-                return std::format_to(ctx.out(), "{}", ludi::geom::detail::label(l.board, l.square, spec == '\0' ? std::to_underlying(l.board.labels) : spec));
+                return std::format_to(ctx.out(), "{}", ludi::geom::detail::label(l.board, l.point, spec == '\0' ? std::to_underlying(l.board.labels) : spec));
         }
 };
 
@@ -110,19 +100,13 @@ struct std::formatter<ludi::geom::embedding>
                 auto const placed = e.placed;
                 auto cells        = std::vector<std::string>(placed.size());
                 for (auto const n : std::views::iota(0UZ, bounds.size())) {
-                        if (auto const sq = bounds[n]; e.contains(sq)) {
-                                cells[placed.index(e.oriented(sq))] = std::to_string(e[sq]);
+                        if (auto const p = bounds[n]; e.contains(p)) {
+                                cells[placed.index(e.oriented(p))] = std::to_string(e[p]);
                         }
                 }
-                auto const width  = static_cast<std::size_t>(placed.width());
-                auto const height = static_cast<std::size_t>(placed.height());
-                for (auto rank = height - 1UZ; rank < height; --rank) {
-                        for (auto const file : std::views::iota(0UZ, width)) {
-                                std::format_to(ctx.out(), "{:>4}", cells[file + (rank * width)]);
-                        }
-                        std::format_to(ctx.out(), "\n");
-                }
-                return ctx.out();
+                return ludi::geom::detail::format_rows(ctx.out(), placed, 4, [&](ludi::geom::point p) -> std::string const& {
+                        return cells[placed.index(p)];
+                });
         }
 };
 

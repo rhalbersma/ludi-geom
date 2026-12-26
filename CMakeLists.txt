@@ -3,10 +3,10 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 project(
     ludi-geom
-    VERSION 0.5.0
+    VERSION 0.7.0
     DESCRIPTION "Board game utilities"
     # Spelled out: project() expands its arguments before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL "https://github.com/rhalbersma/ludi-geom"
@@ -51,8 +51,8 @@ target_sources(
         include/ludi/geom/detail/dihedral.hpp
         include/ludi/geom/detail/embedding.hpp
         include/ludi/geom/detail/expr.hpp
+        include/ludi/geom/detail/format_rows.hpp
         include/ludi/geom/detail/grid.hpp
-        include/ludi/geom/detail/index.hpp
         include/ludi/geom/detail/label.hpp
         include/ludi/geom/detail/labelled.hpp
         include/ludi/geom/detail/labels/algebraic.hpp
@@ -65,6 +65,7 @@ target_sources(
         include/ludi/geom/detail/origin.hpp
         include/ludi/geom/detail/padded.hpp
         include/ludi/geom/detail/played.hpp
+        include/ludi/geom/detail/point.hpp
         include/ludi/geom/detail/ray.hpp
         include/ludi/geom/detail/ray_bits.hpp
         include/ludi/geom/detail/rect.hpp
@@ -75,7 +76,6 @@ target_sources(
         include/ludi/geom/dihedral.hpp
         include/ludi/geom/embedding.hpp
         include/ludi/geom/format.hpp
-        include/ludi/geom/index.hpp
         include/ludi/geom/labelled.hpp
         include/ludi/geom/labels.hpp
         include/ludi/geom/labels/algebraic.hpp
@@ -87,6 +87,7 @@ target_sources(
         include/ludi/geom/origin.hpp
         include/ludi/geom/padded.hpp
         include/ludi/geom/played.hpp
+        include/ludi/geom/point.hpp
         include/ludi/geom/ray.hpp
         include/ludi/geom/rect.hpp
         include/ludi/geom/region.hpp
@@ -100,26 +101,26 @@ target_sources(
 option(LUDI_GEOM_BIT_BOARD "Build ludi::bit_board, the embedding's bit boards over xstd-bits" ${PROJECT_IS_TOP_LEVEL})
 if(LUDI_GEOM_BIT_BOARD)
     # Prefer an installed xstd-bits so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
-    find_package(xstd-bits 0.3.0 CONFIG QUIET)
+    find_package(xstd-bits 0.4.0 CONFIG QUIET)
     if(NOT xstd-bits_FOUND)
         include(FetchContent)
         # Declared ahead of xstd-bits, whose own pins they override: the first declaration of a name wins.
         FetchContent_Declare(
             xstd-ints
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-            GIT_TAG 6563c57574edc72d916505d4d79721043a1df52a # v0.5.3
+            GIT_TAG adc723ddf1390599db9f1f776fab91d537ea34cc # v0.6.0
             SYSTEM
         )
         FetchContent_Declare(
             xstd-misc
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-            GIT_TAG 70502867ad04840b5943a08da62d716a69b7948d # v0.4.1
+            GIT_TAG 04242b2617000ee1c44f873146661ebee3116210 # v0.5.1
             SYSTEM
         )
         FetchContent_Declare(
             xstd-bits
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-            GIT_TAG 5a6d5ae416c464a67bd033b7972034b356f36972 # v0.3.1
+            GIT_TAG f706448efd24771ecdb2fd1c9d70d072321e04c0 # v0.4.0
             SYSTEM
         )
         FetchContent_MakeAvailable(xstd-bits)
@@ -139,7 +140,10 @@ if(LUDI_GEOM_BIT_BOARD)
         BASE_DIRS include
         FILES
             include/ludi/geom/bit_board.hpp
+            include/ludi/geom/bit_board/format.hpp
+            include/ludi/geom/bit_board/overlay.hpp
             include/ludi/geom/detail/bit_board.hpp
+            include/ludi/geom/detail/bit_board/overlay.hpp
             include/ludi/geom/detail/fold.hpp
             include/ludi/geom/fold.hpp
     )
