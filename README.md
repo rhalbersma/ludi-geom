@@ -18,7 +18,7 @@ ludi-geom is a header-only C++23 library for representing board-game grids, squa
 
 ## Using ludi-geom
 
-ludi-geom is consumed through [CMake](https://cmake.org/), which is the build system it supports: it exports a `ludi::geom` interface target, ships a package config for `find_package`, and needs CMake 3.28 or later. All three integration paths below hand you that same target.
+ludi-geom is consumed through [CMake](https://cmake.org/), which is the build system it supports: it exports a `ludi::geom` interface target, ships a package config for `find_package`, and needs CMake 4.2 or later. All three integration paths below hand you that same target.
 
 ludi-geom isn't published to a package registry, so the default way to add it is `FetchContent`, which needs no separate install step:
 
@@ -27,7 +27,7 @@ include(FetchContent)
 FetchContent_Declare(
     ludi-geom
     GIT_REPOSITORY https://github.com/rhalbersma/ludi-geom.git
-    GIT_TAG v0.5.0 # The newest release; main carries what has merged since.
+    GIT_TAG v0.7.0 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(ludi-geom)
 target_link_libraries(my_target PRIVATE ludi::geom)
@@ -36,7 +36,7 @@ target_link_libraries(my_target PRIVATE ludi::geom)
 If you've already installed ludi-geom yourself (e.g. `cmake --install`, or your own package manager integration), use `find_package` instead:
 
 ```cmake
-find_package(ludi-geom 0.5.0 CONFIG REQUIRED)
+find_package(ludi-geom 0.7.0 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE ludi::geom)
 ```
 
@@ -57,7 +57,7 @@ None of this needs ludi-geom's own test suite, which only matters when working o
 
 ## Requirements
 
-Using ludi-geom requires a conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compiler and CMake 3.28 or later. Beyond those, nothing: the library is header-only, depends on no third-party code, and links against nothing, so adding it to a project adds no transitive requirements of its own. The optional `ludi::bit_board` target is the one exception, and depends on xstd-bits. It is expected to work with any compiler that implements the C++23 features it uses.
+Using ludi-geom requires a conforming [C++23](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf) compiler and CMake 4.2 or later. Beyond those, nothing: the library is header-only, depends on no third-party code, and links against nothing, so adding it to a project adds no transitive requirements of its own. The optional `ludi::bit_board` target is the one exception, and depends on xstd-bits. It is expected to work with any compiler that implements the C++23 features it uses.
 
 Running ludi-geom's own test suite does have dependencies, which consumers never build. They are listed in [CONTRIBUTING.md](CONTRIBUTING.md).
 

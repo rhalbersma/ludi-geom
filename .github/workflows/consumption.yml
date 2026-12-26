@@ -22,10 +22,10 @@ on:
 jobs:
   # The installed package, found and built against by a consumer of each of CMake's three kinds.
   consumption:
-    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    uses: rhalbersma/cpp-ci/.github/workflows/consumption.yml@9af2bfa55e2cdd2f1c5177433631f91a344246b9 # v0.26.0
     with:
       # The revisions CMakeLists.txt pins; install(EXPORT) cannot export a FetchContent build tree.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git 6563c57574edc72d916505d4d79721043a1df52a
-        https://github.com/rhalbersma/xstd-misc.git 70502867ad04840b5943a08da62d716a69b7948d
-        https://github.com/rhalbersma/xstd-bits.git 5a6d5ae416c464a67bd033b7972034b356f36972
+        https://github.com/rhalbersma/xstd-ints.git adc723ddf1390599db9f1f776fab91d537ea34cc
+        https://github.com/rhalbersma/xstd-misc.git 04242b2617000ee1c44f873146661ebee3116210
+        https://github.com/rhalbersma/xstd-bits.git f706448efd24771ecdb2fd1c9d70d072321e04c0
