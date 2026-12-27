@@ -25,7 +25,6 @@
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
 #include <algorithm>                      // all_of, equal, find
 #include <array>                          // array
-#include <bit>                            // has_single_bit, popcount
 #include <concepts>                       // assignable_from, convertible_to, derived_from, equality_comparable_with, regular, same_as, totally_ordered
 #include <cstdint>                        // uint32_t, uint64_t, uint8_t
 #include <iterator>                       // next, prev
@@ -423,13 +422,14 @@ template<embedding E>
 constexpr auto packs(bit_board<E> const& mask)
 {
         auto const all = bit_compress<std::uint64_t>(mask, mask);
-        auto n         = 0;
-        return bit_expand(all, mask) == mask and std::ranges::all_of(mask, [&](square<E> sq) -> bool {
-                       auto const bit = std::uint64_t{1} << n++;
-                       auto const one = bit_board<E>(sq);
-                       return bit_compress<std::uint64_t>(one, mask) == bit and bit_expand(bit, mask) == one and bit_expand(all ^ bit, mask) == mask - sq;
-               }) and
-               std::popcount(all) == n and std::has_single_bit(all + 1);
+        auto in_order  = bit_expand(all, mask) == mask;
+        auto bit       = std::uint64_t{1};
+        for (auto const sq : mask) {
+                auto const one = bit_board<E>(sq);
+                in_order       = in_order and bit_compress<std::uint64_t>(one, mask) == bit and bit_expand(bit, mask) == one and bit_expand(all ^ bit, mask) == mask - sq;
+                bit <<= 1U;
+        }
+        return in_order and all == bit - 1;
 }
 
 BOOST_AUTO_TEST_CASE(SquaresPackInOrder)
@@ -444,6 +444,10 @@ BOOST_AUTO_TEST_CASE(SquaresPackInOrder)
         constexpr auto e = draughts::embedded_11x10;
         BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(0)) == 0b11111U);
         BOOST_CHECK(bit_compress<std::uint32_t>(rank<e>(1), rank<e>(0)) == 0U);
+
+        // No rank lies below or above the board, and nothing packs into 0.
+        BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(-1)) == 0U);
+        BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(10)) == 0U);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
