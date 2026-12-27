@@ -12,11 +12,14 @@
 #include <ludi/geom/detail/point.hpp>              // operator+, point
 #include <ludi/geom/detail/ray.hpp>                // rays
 #include <ludi/geom/detail/square.hpp>             // square
+#include <xstd/bits/bit/bit_compress.hpp>          // bit_compress
 #include <xstd/bits/bit/bit_convert.hpp>           // bit_convert
+#include <xstd/bits/bit/bit_expand.hpp>            // bit_expand
 #include <xstd/bits/bit/shl.hpp>                   // shl
 #include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
 #include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
 #include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
+#include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <algorithm>                               // any_of, min
 #include <array>                                   // array
 #include <compare>                                 // strong_ordering
@@ -348,6 +351,22 @@ public:
         {
                 lhs -= rhs;
                 return lhs;
+        }
+
+        // The members of bb that m holds, packed in order into the low bits of an integer: a table's index.
+        template<xstd::unsigned_integer U>
+        [[nodiscard]] friend constexpr auto bit_compress(bit_board const& bb, bit_board const& m) noexcept
+                -> U
+        {
+                return xstd::bit_compress<U>(bb.m_set, m.m_set);
+        }
+
+        // The inverse: an integer's low bits laid at the squares m holds, in order.
+        template<xstd::unsigned_integer U>
+        [[nodiscard]] friend constexpr auto bit_expand(U x, bit_board const& m) noexcept
+                -> bit_board
+        {
+                return bit_board(xstd::bit_expand(x, m.m_set));
         }
 
         // Hash2's hook, found by ADL: a bit board hashes as its bits, eight to a byte.
