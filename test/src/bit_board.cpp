@@ -26,7 +26,7 @@
 #include <algorithm>                      // all_of, equal, find
 #include <array>                          // array
 #include <concepts>                       // assignable_from, convertible_to, derived_from, equality_comparable_with, regular, same_as, totally_ordered
-#include <cstdint>                        // uint64_t, uint8_t
+#include <cstdint>                        // uint32_t, uint64_t, uint8_t
 #include <iterator>                       // next, prev
 #include <ranges>                         // bidirectional_range, iota, range_reference_t, range_value_t, reverse, single, take
 #include <type_traits>                    // is_trivially_copyable_v
@@ -415,6 +415,39 @@ BOOST_AUTO_TEST_CASE(ASquareCombinesAsItsBoard)
                 return (row | sq) == (row | one) and (row ^ sq) == (row ^ one) and (row - sq) == (row - one) and row.contains(sq) == not(row & one).empty() and row[sq] == row.contains(sq);
         }));
         BOOST_CHECK(row.front() == square<e>(from_algebraic("a1")) and row.back() == square<e>(from_algebraic("i1")));
+}
+
+// The squares of a mask pack into the low bits of an integer in ascending order, and unpack onto the same squares.
+template<embedding E>
+constexpr auto packs(bit_board<E> const& mask)
+{
+        auto const all = bit_compress<std::uint64_t>(mask, mask);
+        auto in_order  = bit_expand(all, mask) == mask;
+        auto bit       = std::uint64_t{1};
+        for (auto const sq : mask) {
+                auto const one = bit_board<E>(sq);
+                in_order       = in_order and bit_compress<std::uint64_t>(one, mask) == bit and bit_expand(bit, mask) == one and bit_expand(all ^ bit, mask) == mask - sq;
+                bit <<= 1U;
+        }
+        return in_order and all == bit - 1;
+}
+
+BOOST_AUTO_TEST_CASE(SquaresPackInOrder)
+{
+        static_assert(packs(squares<draughts::embedded_11x10>()));
+        static_assert(packs(squares<chess::embedded_8x8>() - rank<chess::embedded_8x8>(0)));
+        BOOST_CHECK(packs(squares<draughts::embedded_11x10>() - rank<draughts::embedded_11x10>(9)));
+        BOOST_CHECK(packs(squares<alquerque::embedded_6x5>()));
+        BOOST_CHECK(packs(bit_board<draughts::embedded_11x10>{}));
+
+        // Members outside the mask are left out.
+        constexpr auto e = draughts::embedded_11x10;
+        BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(0)) == 0b11111U);
+        BOOST_CHECK(bit_compress<std::uint32_t>(rank<e>(1), rank<e>(0)) == 0U);
+
+        // No rank lies below or above the board, and nothing packs into 0.
+        BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(-1)) == 0U);
+        BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(10)) == 0U);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
