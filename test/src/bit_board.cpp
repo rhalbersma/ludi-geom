@@ -9,7 +9,7 @@
 #include <games/morris.hpp>               // embedded_8x7, sesotho, six_mens
 #include <games/stratego.hpp>             // classic
 #include <games/xiangqi.hpp>              // embedded_10x10, palace_black, palace_red
-#include <ludi/geom/bit_board.hpp>        // bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
+#include <ludi/geom/bit_board.hpp>        // all_of, bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
 #include <ludi/geom/compass.hpp>          // compass
 #include <ludi/geom/compass_set.hpp>      // compass_set
 #include <ludi/geom/embedding.hpp>        // embedding, least

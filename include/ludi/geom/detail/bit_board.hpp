@@ -24,14 +24,14 @@
 #include <algorithm>                                   // any_of, min
 #include <array>                                       // array
 #include <compare>                                     // strong_ordering
-#include <concepts>                                    // predicate
 #include <cstddef>                                     // ptrdiff_t, size_t
 #include <cstdint>                                     // uint8_t
+#include <functional>                                  // ref
 #include <iterator>                                    // bidirectional_iterator_tag
 #include <limits>                                      // numeric_limits
 #include <ranges>                                      // iota
 #include <type_traits>                                 // false_type
-#include <utility>                                     // declval, move, to_underlying
+#include <utility>                                     // declval, to_underlying
 
 // Boost's trait, declared rather than included, so that specializing it adds no dependency.
 namespace boost::container_hash {
@@ -355,15 +355,6 @@ public:
                 return lhs;
         }
 
-        // Whether pred holds for every member, asked in ascending order up to the first that it refuses.
-        // It walks a block at a time, which GCC compiles to faster code than std::ranges::all_of over the iterators.
-        template<std::predicate<square<E>> Pred>
-        [[nodiscard]] friend constexpr auto all_of(bit_board const& bb, Pred pred)
-                -> bool
-        {
-                return xstd::ranges::bit_find_if_not(bb.m_set, std::move(pred)) == bb.m_set.end();
-        }
-
         // The members of bb that m holds, packed in order into the low bits of an integer: a table's index.
         template<xstd::unsigned_integer U>
         [[nodiscard]] friend constexpr auto bit_compress(bit_board const& bb, bit_board const& m) noexcept
@@ -398,9 +389,18 @@ struct boost::container_hash::is_range<ludi::geom::bit_board<E>> : std::false_ty
 
 namespace ludi::geom::detail {
 
-// The members n bits up, or down where n is negative, for step alone: a shift knows nothing of the board's edges.
+// The set's own operations that a bit board leaves out, for the functions over bit boards alone.
 struct bit_board_access
 {
+        // Whether pred holds for every member, a block at a time.
+        template<embedding E, class Pred>
+        [[nodiscard]] static constexpr auto all_of(bit_board<E> const& bb, Pred& pred)
+                -> bool
+        {
+                return xstd::ranges::bit_find_if_not(bb.m_set, std::ref(pred)) == bb.m_set.end();
+        }
+
+        // The members n bits up, or down where n is negative, for step alone: a shift knows nothing of the board's edges.
         template<embedding E>
         [[nodiscard]] static constexpr auto shift(bit_board<E> const& bb, std::ptrdiff_t n) noexcept
                 -> bit_board<E>
