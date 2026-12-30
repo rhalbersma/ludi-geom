@@ -23,10 +23,11 @@
 #include <boost/hash2/fnv1a.hpp>          // fnv1a_64
 #include <boost/hash2/hash_append.hpp>    // hash_append
 #include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK
-#include <algorithm>                      // all_of, equal, find
+#include <algorithm>                      // all_of, equal, find, fold_left
 #include <array>                          // array
 #include <concepts>                       // assignable_from, convertible_to, derived_from, equality_comparable_with, regular, same_as, totally_ordered
 #include <cstdint>                        // uint32_t, uint64_t, uint8_t
+#include <functional>                     // bit_or
 #include <iterator>                       // next, prev
 #include <ranges>                         // bidirectional_range, iota, range_reference_t, range_value_t, reverse, single, take
 #include <type_traits>                    // is_trivially_copyable_v
@@ -448,6 +449,35 @@ BOOST_AUTO_TEST_CASE(SquaresPackInOrder)
         // No rank lies below or above the board, and nothing packs into 0.
         BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(-1)) == 0U);
         BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(10)) == 0U);
+}
+
+// all_of agrees with the standard's algorithm over the iterators, whichever single member the predicate refuses.
+template<embedding E>
+constexpr auto asks_every_member(bit_board<E> const& bb)
+{
+        return all_of(bb, [](square<E>) -> bool { return true; }) and std::ranges::all_of(bb, [&](square<E> refused) -> bool {
+                       auto asked = bit_board<E>{};
+                       auto pred  = [&](square<E> sq) -> bool {
+                               asked |= sq;
+                               return sq != refused;
+                       };
+                       auto const holds    = all_of(bb, pred);
+                       auto const up_to    = std::ranges::find(bb, refused);
+                       auto const expected = std::ranges::fold_left(bb.begin(), std::ranges::next(up_to), bit_board<E>{}, std::bit_or());
+                       return not holds and asked == expected;
+               });
+}
+
+BOOST_AUTO_TEST_CASE(AllOfAsksEveryMemberUpToTheFirstRefusal)
+{
+        static_assert(asks_every_member(squares<chess::embedded_8x8>()));
+        BOOST_CHECK(asks_every_member(squares<draughts::embedded_11x10>()));
+        BOOST_CHECK(asks_every_member(rank<draughts::embedded_13x10>(9)));
+        BOOST_CHECK(asks_every_member(squares<chess::embedded_10x12>()));
+        BOOST_CHECK(asks_every_member(squares<alquerque::embedded_6x5>()));
+
+        // A predicate that nothing satisfies holds for no members at all.
+        BOOST_CHECK(all_of(bit_board<draughts::embedded_11x10>{}, [](auto) -> bool { return false; }));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

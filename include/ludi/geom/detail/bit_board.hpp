@@ -6,30 +6,32 @@
 #ifndef LUDI_GEOM_DETAIL_BIT_BOARD_HPP
 #define LUDI_GEOM_DETAIL_BIT_BOARD_HPP
 
-#include <ludi/geom/detail/compass.hpp>            // compass, compass_points
-#include <ludi/geom/detail/compass_set.hpp>        // compass_set
-#include <ludi/geom/detail/embedding.hpp>          // embedding
-#include <ludi/geom/detail/point.hpp>              // operator+, point
-#include <ludi/geom/detail/ray.hpp>                // rays
-#include <ludi/geom/detail/square.hpp>             // square
-#include <xstd/bits/bit/bit_compress.hpp>          // bit_compress
-#include <xstd/bits/bit/bit_convert.hpp>           // bit_convert
-#include <xstd/bits/bit/bit_expand.hpp>            // bit_expand
-#include <xstd/bits/bit/shl.hpp>                   // shl
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
-#include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
-#include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
-#include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
-#include <algorithm>                               // any_of, min
-#include <array>                                   // array
-#include <compare>                                 // strong_ordering
-#include <cstddef>                                 // ptrdiff_t, size_t
-#include <cstdint>                                 // uint8_t
-#include <iterator>                                // bidirectional_iterator_tag
-#include <limits>                                  // numeric_limits
-#include <ranges>                                  // iota
-#include <type_traits>                             // false_type
-#include <utility>                                 // declval, to_underlying
+#include <ludi/geom/detail/compass.hpp>                // compass, compass_points
+#include <ludi/geom/detail/compass_set.hpp>            // compass_set
+#include <ludi/geom/detail/embedding.hpp>              // embedding
+#include <ludi/geom/detail/point.hpp>                  // operator+, point
+#include <ludi/geom/detail/ray.hpp>                    // rays
+#include <ludi/geom/detail/square.hpp>                 // square
+#include <xstd/bits/bit/bit_compress.hpp>              // bit_compress
+#include <xstd/bits/bit/bit_convert.hpp>               // bit_convert
+#include <xstd/bits/bit/bit_expand.hpp>                // bit_expand
+#include <xstd/bits/bit/shl.hpp>                       // shl
+#include <xstd/bits/bit_algorithm/bit_find_if_not.hpp> // bit_find_if_not
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>         // basic_bit_fixed_set
+#include <xstd/bits/bit_type_traits/bit_align.hpp>     // bit_align
+#include <xstd/bits/bit_type_traits/bit_least.hpp>     // bit_least
+#include <xstd/ints/concepts/unsigned_integer.hpp>     // unsigned_integer
+#include <algorithm>                                   // any_of, min
+#include <array>                                       // array
+#include <compare>                                     // strong_ordering
+#include <concepts>                                    // predicate
+#include <cstddef>                                     // ptrdiff_t, size_t
+#include <cstdint>                                     // uint8_t
+#include <iterator>                                    // bidirectional_iterator_tag
+#include <limits>                                      // numeric_limits
+#include <ranges>                                      // iota
+#include <type_traits>                                 // false_type
+#include <utility>                                     // declval, move, to_underlying
 
 // Boost's trait, declared rather than included, so that specializing it adds no dependency.
 namespace boost::container_hash {
@@ -351,6 +353,15 @@ public:
         {
                 lhs -= rhs;
                 return lhs;
+        }
+
+        // Whether pred holds for every member, asked in ascending order up to the first that it refuses.
+        // It walks a block at a time, which GCC compiles to faster code than std::ranges::all_of over the iterators.
+        template<std::predicate<square<E>> Pred>
+        [[nodiscard]] friend constexpr auto all_of(bit_board const& bb, Pred pred)
+                -> bool
+        {
+                return xstd::ranges::bit_find_if_not(bb.m_set, std::move(pred)) == bb.m_set.end();
         }
 
         // The members of bb that m holds, packed in order into the low bits of an integer: a table's index.

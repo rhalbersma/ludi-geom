@@ -27,13 +27,13 @@ jobs:
   # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5%
   # fails.
   compile_budget:
-    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@f43e1fc4b13104d15eb16b0f2482030f46087ee9 # v0.28.0
     with:
       glob: ludi/geom/**/*.hpp
       # The headers users include; a detail header is costed through the public ones that include it.
       exclude: "*/detail/*"
       # The revisions CMakeLists.txt pins, as headers on the include path; Boost comes from vcpkg.json.
       dependency_repos: |
-        https://github.com/rhalbersma/xstd-ints.git adc723ddf1390599db9f1f776fab91d537ea34cc
-        https://github.com/rhalbersma/xstd-misc.git 04242b2617000ee1c44f873146661ebee3116210
-        https://github.com/rhalbersma/xstd-bits.git f706448efd24771ecdb2fd1c9d70d072321e04c0
+        https://github.com/rhalbersma/xstd-ints.git b0c6b678c375109797c7b0eef3ad19eecda20915
+        https://github.com/rhalbersma/xstd-misc.git 4672d233e0349a03998030d9e7e9b834f825daaf
+        https://github.com/rhalbersma/xstd-bits.git 84f07ecf65fbf7a74bb66554931c88f8bba0c69f

@@ -4,6 +4,16 @@ Each release of ludi-geom (tabula until 0.4.0), newest first. A version is a tag
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.8.0 (2026-12-30)
+
+A bit board packs into an integer, and asks a predicate of every member faster.
+
+- `bit_compress` packs the members of a bit board that lie in a mask into the low bits of an integer, a table's index,
+  and `bit_expand` is its inverse (#112).
+- `all_of(bb, pred)` tells whether a predicate holds for every member, in ascending order and a block at a time.
+  ludi-egdb's database builds run 3 to 4% faster with it under GCC 15, and the same under Clang 22.
+- `ludi::bit_board` needs xstd-bits 0.5.0, with xstd-ints 0.6.1 and xstd-misc 0.5.2. CI runs on cpp-ci v0.28.0.
+
 ## 0.7.1 (2026-12-27)
 
 The library is as in 0.7.0. CI runs on cpp-ci v0.27.1, which leaves out the tests whose inputs are what they were when
