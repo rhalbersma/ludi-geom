@@ -265,7 +265,8 @@ and `|`, `^` and `-` with another bit board or with one square, which insert and
 no shift, which would know nothing of the edges: `step` moves a whole bit board along a compass point. `squares<E>()` is
 the set of all the board's squares. On a board that plays every square, `squares<E>(played::even)` and
 `squares<E>(played::odd)` are its two colours, for a bishop's colour or a draw by insufficient material. Trimming to
-`valid_size()` subtracts a constant from every index, so strides are the same in both spaces.
+`valid_size()` subtracts a constant from every index, so strides are the same in both spaces. `all_of(bb, pred)` asks a
+predicate of every member, a block at a time, for a move generator's inner loop.
 `<ludi/geom/bit_board/format.hpp>` prints one as a diagram of its board, with whatever it holds in the padding.
 
 Both boards print as rows and columns that the embedding `E` gives, whatever they hold. What stands on a square is the
@@ -590,6 +591,10 @@ In v0.7.0:
 
 - `square`, a file and a rank, becomes `point`, the partner of `vector`; `index<E>` becomes `square<E>`.
 - `bit_board<E>` is a class, and has a formatter.
+
+In v0.8.0:
+
+- New: `bit_compress` and `bit_expand`, a bit board to a table's index and back; and `all_of` over a bit board.
 
 The order of work puts dctl first: `square<E>` and `operator[]`, `least`, `step`, `slide`, `hop`, rays and `bit_board`;
 then dctl ported onto them, whose perft must match the published counts and run no slower than dctl does today; then

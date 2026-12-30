@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 4.2)
 project(
     ludi-geom
-    VERSION 0.7.1
+    VERSION 0.8.0
     DESCRIPTION "Board game utilities"
     # Spelled out: project() expands its arguments before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL "https://github.com/rhalbersma/ludi-geom"
@@ -101,26 +101,26 @@ target_sources(
 option(LUDI_GEOM_BIT_BOARD "Build ludi::bit_board, the embedding's bit boards over xstd-bits" ${PROJECT_IS_TOP_LEVEL})
 if(LUDI_GEOM_BIT_BOARD)
     # Prefer an installed xstd-bits so install(EXPORT) can record it as a dependency; a FetchContent build tree cannot be exported.
-    find_package(xstd-bits 0.4.0 CONFIG QUIET)
+    find_package(xstd-bits 0.5.0 CONFIG QUIET)
     if(NOT xstd-bits_FOUND)
         include(FetchContent)
         # Declared ahead of xstd-bits, whose own pins they override: the first declaration of a name wins.
         FetchContent_Declare(
             xstd-ints
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-            GIT_TAG adc723ddf1390599db9f1f776fab91d537ea34cc # v0.6.0
+            GIT_TAG b0c6b678c375109797c7b0eef3ad19eecda20915 # v0.6.1
             SYSTEM
         )
         FetchContent_Declare(
             xstd-misc
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-            GIT_TAG 04242b2617000ee1c44f873146661ebee3116210 # v0.5.1
+            GIT_TAG 4672d233e0349a03998030d9e7e9b834f825daaf # v0.5.2
             SYSTEM
         )
         FetchContent_Declare(
             xstd-bits
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-bits.git
-            GIT_TAG f706448efd24771ecdb2fd1c9d70d072321e04c0 # v0.4.0
+            GIT_TAG 84f07ecf65fbf7a74bb66554931c88f8bba0c69f # v0.5.0
             SYSTEM
         )
         FetchContent_MakeAvailable(xstd-bits)

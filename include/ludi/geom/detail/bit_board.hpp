@@ -6,30 +6,32 @@
 #ifndef LUDI_GEOM_DETAIL_BIT_BOARD_HPP
 #define LUDI_GEOM_DETAIL_BIT_BOARD_HPP
 
-#include <ludi/geom/detail/compass.hpp>            // compass, compass_points
-#include <ludi/geom/detail/compass_set.hpp>        // compass_set
-#include <ludi/geom/detail/embedding.hpp>          // embedding
-#include <ludi/geom/detail/point.hpp>              // operator+, point
-#include <ludi/geom/detail/ray.hpp>                // rays
-#include <ludi/geom/detail/square.hpp>             // square
-#include <xstd/bits/bit/bit_compress.hpp>          // bit_compress
-#include <xstd/bits/bit/bit_convert.hpp>           // bit_convert
-#include <xstd/bits/bit/bit_expand.hpp>            // bit_expand
-#include <xstd/bits/bit/shl.hpp>                   // shl
-#include <xstd/bits/bit_set/bit_fixed_set.hpp>     // basic_bit_fixed_set
-#include <xstd/bits/bit_type_traits/bit_align.hpp> // bit_align
-#include <xstd/bits/bit_type_traits/bit_least.hpp> // bit_least
-#include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
-#include <algorithm>                               // any_of, min
-#include <array>                                   // array
-#include <compare>                                 // strong_ordering
-#include <cstddef>                                 // ptrdiff_t, size_t
-#include <cstdint>                                 // uint8_t
-#include <iterator>                                // bidirectional_iterator_tag
-#include <limits>                                  // numeric_limits
-#include <ranges>                                  // iota
-#include <type_traits>                             // false_type
-#include <utility>                                 // declval, to_underlying
+#include <ludi/geom/detail/compass.hpp>                // compass, compass_points
+#include <ludi/geom/detail/compass_set.hpp>            // compass_set
+#include <ludi/geom/detail/embedding.hpp>              // embedding
+#include <ludi/geom/detail/point.hpp>                  // operator+, point
+#include <ludi/geom/detail/ray.hpp>                    // rays
+#include <ludi/geom/detail/square.hpp>                 // square
+#include <xstd/bits/bit/bit_compress.hpp>              // bit_compress
+#include <xstd/bits/bit/bit_convert.hpp>               // bit_convert
+#include <xstd/bits/bit/bit_expand.hpp>                // bit_expand
+#include <xstd/bits/bit/shl.hpp>                       // shl
+#include <xstd/bits/bit_algorithm/bit_find_if_not.hpp> // bit_find_if_not
+#include <xstd/bits/bit_set/bit_fixed_set.hpp>         // basic_bit_fixed_set
+#include <xstd/bits/bit_type_traits/bit_align.hpp>     // bit_align
+#include <xstd/bits/bit_type_traits/bit_least.hpp>     // bit_least
+#include <xstd/ints/concepts/unsigned_integer.hpp>     // unsigned_integer
+#include <algorithm>                                   // any_of, min
+#include <array>                                       // array
+#include <compare>                                     // strong_ordering
+#include <cstddef>                                     // ptrdiff_t, size_t
+#include <cstdint>                                     // uint8_t
+#include <functional>                                  // ref
+#include <iterator>                                    // bidirectional_iterator_tag
+#include <limits>                                      // numeric_limits
+#include <ranges>                                      // iota
+#include <type_traits>                                 // false_type
+#include <utility>                                     // declval, to_underlying
 
 // Boost's trait, declared rather than included, so that specializing it adds no dependency.
 namespace boost::container_hash {
@@ -387,9 +389,18 @@ struct boost::container_hash::is_range<ludi::geom::bit_board<E>> : std::false_ty
 
 namespace ludi::geom::detail {
 
-// The members n bits up, or down where n is negative, for step alone: a shift knows nothing of the board's edges.
+// The set's own operations that a bit board leaves out, for the functions over bit boards alone.
 struct bit_board_access
 {
+        // Whether pred holds for every member, a block at a time.
+        template<embedding E, class Pred>
+        [[nodiscard]] static constexpr auto all_of(bit_board<E> const& bb, Pred& pred)
+                -> bool
+        {
+                return xstd::ranges::bit_find_if_not(bb.m_set, std::ref(pred)) == bb.m_set.end();
+        }
+
+        // The members n bits up, or down where n is negative, for step alone: a shift knows nothing of the board's edges.
         template<embedding E>
         [[nodiscard]] static constexpr auto shift(bit_board<E> const& bb, std::ptrdiff_t n) noexcept
                 -> bit_board<E>

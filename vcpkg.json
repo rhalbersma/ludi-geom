@@ -1,6 +1,6 @@
 {
   "name": "ludi-geom",
-  "version-string": "0.7.1",
+  "version-string": "0.8.0",
   "description": "Board game utilities",
   "homepage": "https://github.com/rhalbersma/ludi-geom",
   "license": "BSL-1.0",

@@ -15,6 +15,7 @@
 #include <ludi/geom/detail/rect.hpp>              // rect
 #include <ludi/geom/detail/square.hpp>            // square
 #include <xstd/misc/attributes/always_inline.hpp> // XSTD_ALWAYS_INLINE
+#include <concepts>                               // predicate
 #include <cstddef>                                // ptrdiff_t, size_t
 #include <utility>                                // to_underlying
 
@@ -156,6 +157,15 @@ template<compass_set Ds, embedding E>
                        auto const blockers = ray<d()>(sq) - empty;
                        return blockers.empty() ? blockers : ray<d()>(nearest<d()>(blockers));
                });
+}
+
+// Whether pred holds for every member, asked in ascending order up to the first that it refuses.
+// It walks a block at a time, which GCC compiles to faster code than std::ranges::all_of over the iterators.
+template<embedding E, std::predicate<square<E>> Pred>
+[[nodiscard]] constexpr auto all_of(bit_board<E> const& bb, Pred pred)
+        -> bool
+{
+        return detail::bit_board_access::all_of(bb, pred);
 }
 
 } // namespace ludi::geom

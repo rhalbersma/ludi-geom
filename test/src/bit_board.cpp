@@ -9,7 +9,7 @@
 #include <games/morris.hpp>               // embedded_8x7, sesotho, six_mens
 #include <games/stratego.hpp>             // classic
 #include <games/xiangqi.hpp>              // embedded_10x10, palace_black, palace_red
-#include <ludi/geom/bit_board.hpp>        // bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
+#include <ludi/geom/bit_board.hpp>        // all_of, bit_board, edge, farthest, file, hop_from, hop_over, nearest, rank, ray, slide, squares, step
 #include <ludi/geom/compass.hpp>          // compass
 #include <ludi/geom/compass_set.hpp>      // compass_set
 #include <ludi/geom/embedding.hpp>        // embedding, least
@@ -28,7 +28,7 @@
 #include <concepts>                       // assignable_from, convertible_to, derived_from, equality_comparable_with, regular, same_as, totally_ordered
 #include <cstdint>                        // uint32_t, uint64_t, uint8_t
 #include <iterator>                       // next, prev
-#include <ranges>                         // bidirectional_range, iota, range_reference_t, range_value_t, reverse, single, take
+#include <ranges>                         // bidirectional_range, iota, range_reference_t, range_value_t, reverse, single, subrange, take
 #include <type_traits>                    // is_trivially_copyable_v
 
 using namespace ludi::geom;
@@ -56,13 +56,17 @@ constexpr auto steps_as_squares()
         });
 }
 
+// One assertion per direction and distance keeps each sweep within Clang's constant evaluation step limit.
 template<embedding E, compass D>
 constexpr auto steps_along()
 {
-        return steps_as_squares<E, D, 1>() and steps_as_squares<E, D, 2>() and steps_as_squares<E, D, -1>() and steps_as_squares<E, D, -2>();
+        static_assert(steps_as_squares<E, D, 1>());
+        static_assert(steps_as_squares<E, D, 2>());
+        static_assert(steps_as_squares<E, D, -1>());
+        static_assert(steps_as_squares<E, D, -2>());
+        return true;
 }
 
-// One assertion per direction keeps each sweep within Clang's constant evaluation step limit.
 template<embedding E>
 constexpr auto steps_everywhere()
 {
@@ -448,6 +452,35 @@ BOOST_AUTO_TEST_CASE(SquaresPackInOrder)
         // No rank lies below or above the board, and nothing packs into 0.
         BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(-1)) == 0U);
         BOOST_CHECK(bit_compress<std::uint32_t>(squares<e>(), rank<e>(10)) == 0U);
+}
+
+// all_of agrees with the standard's algorithm over the iterators, whichever single member the predicate refuses.
+template<embedding E>
+constexpr auto asks_every_member(bit_board<E> const& bb)
+{
+        return all_of(bb, [](square<E>) -> bool { return true; }) and std::ranges::all_of(bb, [&](square<E> refused) -> bool {
+                       auto asked      = bit_board<E>{};
+                       auto const pred = [&](square<E> sq) -> bool {
+                               asked |= sq;
+                               return sq != refused;
+                       };
+                       auto const holds = all_of(bb, pred);
+                       return not holds and std::ranges::equal(asked, std::ranges::subrange(bb.begin(), std::ranges::next(std::ranges::find(bb, refused))));
+               });
+}
+
+BOOST_AUTO_TEST_CASE(AllOfAsksEveryMemberUpToTheFirstRefusal)
+{
+        // One rank, as a whole board of refusals exceeds the constant evaluation step limit of Clang on MSVC's library.
+        static_assert(asks_every_member(rank<chess::embedded_8x8>(3)));
+        BOOST_CHECK(asks_every_member(squares<chess::embedded_8x8>()));
+        BOOST_CHECK(asks_every_member(squares<draughts::embedded_11x10>()));
+        BOOST_CHECK(asks_every_member(rank<draughts::embedded_13x10>(9)));
+        BOOST_CHECK(asks_every_member(squares<chess::embedded_10x12>()));
+        BOOST_CHECK(asks_every_member(squares<alquerque::embedded_6x5>()));
+
+        // A predicate that nothing satisfies holds for no members at all.
+        BOOST_CHECK(all_of(bit_board<draughts::embedded_11x10>{}, [](auto) -> bool { return false; }));
 }
 
 BOOST_AUTO_TEST_SUITE_END()
