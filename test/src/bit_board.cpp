@@ -459,8 +459,8 @@ template<embedding E>
 constexpr auto asks_every_member(bit_board<E> const& bb)
 {
         return all_of(bb, [](square<E>) -> bool { return true; }) and std::ranges::all_of(bb, [&](square<E> refused) -> bool {
-                       auto asked = bit_board<E>{};
-                       auto pred  = [&](square<E> sq) -> bool {
+                       auto asked      = bit_board<E>{};
+                       auto const pred = [&](square<E> sq) -> bool {
                                asked |= sq;
                                return sq != refused;
                        };
