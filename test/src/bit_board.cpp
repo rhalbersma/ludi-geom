@@ -471,7 +471,9 @@ constexpr auto asks_every_member(bit_board<E> const& bb)
 
 BOOST_AUTO_TEST_CASE(AllOfAsksEveryMemberUpToTheFirstRefusal)
 {
-        static_assert(asks_every_member(squares<chess::embedded_8x8>()));
+        // One rank, as a whole board of refusals exceeds the constant evaluation step limit of Clang on MSVC's library.
+        static_assert(asks_every_member(rank<chess::embedded_8x8>(3)));
+        BOOST_CHECK(asks_every_member(squares<chess::embedded_8x8>()));
         BOOST_CHECK(asks_every_member(squares<draughts::embedded_11x10>()));
         BOOST_CHECK(asks_every_member(rank<draughts::embedded_13x10>(9)));
         BOOST_CHECK(asks_every_member(squares<chess::embedded_10x12>()));
