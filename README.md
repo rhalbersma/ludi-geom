@@ -1,17 +1,9 @@
 # Board game utilities
 
-[![Project Status: WIP](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![License](https://img.shields.io/badge/license-Boost-blue.svg)](https://opensource.org/licenses/BSL-1.0)
 [![Language](https://img.shields.io/badge/language-C++-blue.svg)](https://isocpp.org/)
 [![Standard](https://img.shields.io/badge/c%2B%2B-23-blue.svg)](https://en.wikipedia.org/wiki/C%2B%2B#Standardization)
-[![License](https://img.shields.io/badge/license-Boost-blue.svg)](https://opensource.org/licenses/BSL-1.0)
-[![GCC](https://github.com/rhalbersma/ludi-geom/actions/workflows/gcc.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/gcc.yml)
-[![MinGW](https://github.com/rhalbersma/ludi-geom/actions/workflows/mingw.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/mingw.yml)
-[![Clang](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang.yml)
-[![Clang-libc++](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-libc%2B%2B.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-libc%2B%2B.yml)
-[![Apple Clang](https://github.com/rhalbersma/ludi-geom/actions/workflows/apple-clang.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/apple-clang.yml)
-[![Clang-CL](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-cl.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/clang-cl.yml)
-[![MSVC](https://github.com/rhalbersma/ludi-geom/actions/workflows/msvc.yml/badge.svg)](https://github.com/rhalbersma/ludi-geom/actions/workflows/msvc.yml)
-[![Coverage](https://codecov.io/gh/rhalbersma/ludi-geom/branch/main/graph/badge.svg)](https://codecov.io/gh/rhalbersma/ludi-geom)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rhalbersma/ludi-geom/badge)](https://scorecard.dev/viewer/?uri=github.com/rhalbersma/ludi-geom)
 
 ludi-geom is a header-only C++23 library for representing board-game grids, squares, and board embeddings. It aims to provide portable, compile-time building blocks for board representations: a board is a value, such as a 10x10 draughts board less one square or a Stratego board with its lakes cut out, and its tables follow from that value, without requiring experimental language features. An embedding lays the board's grid out on a line of indices with padding, so that every step on the board is one constant stride and every step off it lands on padding, never on another square ([doc/representations.md](doc/representations.md#3-embeddings)).
