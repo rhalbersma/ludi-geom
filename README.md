@@ -19,7 +19,7 @@ include(FetchContent)
 FetchContent_Declare(
     ludi-geom
     GIT_REPOSITORY https://github.com/rhalbersma/ludi-geom.git
-    GIT_TAG v0.8.0 # The newest release; main carries what has merged since.
+    GIT_TAG v0.8.1 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(ludi-geom)
 target_link_libraries(my_target PRIVATE ludi::geom)
@@ -28,7 +28,7 @@ target_link_libraries(my_target PRIVATE ludi::geom)
 If you've already installed ludi-geom yourself (e.g. `cmake --install`, or your own package manager integration), use `find_package` instead:
 
 ```cmake
-find_package(ludi-geom 0.8.0 CONFIG REQUIRED)
+find_package(ludi-geom 0.8.1 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE ludi::geom)
 ```
 

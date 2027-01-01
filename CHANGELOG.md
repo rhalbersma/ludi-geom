@@ -4,6 +4,10 @@ Each release of ludi-geom (tabula until 0.4.0), newest first. A version is a tag
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.8.1 (2027-01-01)
+
+The library is as in 0.8.0. CI runs on cpp-ci v0.29.0 (#114).
+
 ## 0.8.0 (2026-12-30)
 
 A bit board packs into an integer, and asks a predicate of every member faster.
