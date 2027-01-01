@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 4.2)
 project(
     ludi-geom
-    VERSION 0.8.0
+    VERSION 0.8.1
     DESCRIPTION "Board game utilities"
     # Spelled out: project() expands its arguments before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL "https://github.com/rhalbersma/ludi-geom"
