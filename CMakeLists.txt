@@ -108,7 +108,7 @@ if(LUDI_GEOM_BIT_BOARD)
         FetchContent_Declare(
             xstd-ints
             GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-            GIT_TAG b0c6b678c375109797c7b0eef3ad19eecda20915 # v0.6.1
+            GIT_TAG 039361d46a6b190a448e4bd6ca106580c4f14c9e # v0.6.4
             SYSTEM
         )
         FetchContent_Declare(
