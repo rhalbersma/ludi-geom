@@ -5,6 +5,21 @@
 
 add_library(ludi_geom_test_options INTERFACE)
 
+# One fixed level for the tests, AVX2 and BMI2 included, so that every CI runner builds the same programs, where native
+# would build what its own processor has. A cross build, a 32-bit MSVC one, and a caller whose flags name a level keep
+# their own.
+if(
+    CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
+    AND NOT CMAKE_CROSSCOMPILING
+    AND NOT CMAKE_CXX_FLAGS MATCHES "[-/](march=|arch:)"
+    AND (NOT MSVC OR CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+)
+    set(LUDI_GEOM_TEST_ARCH_DEFAULT x86-64-v3)
+else()
+    set(LUDI_GEOM_TEST_ARCH_DEFAULT "")
+endif()
+set(LUDI_GEOM_TEST_ARCH "${LUDI_GEOM_TEST_ARCH_DEFAULT}" CACHE STRING "The tests' -march: x86-64-v3, which has AVX2 and BMI2 and is /arch:AVX2 to MSVC, on x86-64; x86-64 on a processor without them; empty for the compiler's own default")
+
 set(cxx_compile_definitions
     BOOST_CONFIG_SUPPRESS_OUTDATED_MESSAGE  # https://github.com/boostorg/config/issues/207
     BOOST_ALL_NO_LIB
@@ -21,6 +36,11 @@ target_compile_definitions(
 target_link_libraries(
     ludi_geom_test_options INTERFACE
     ludi_geom_warnings
+)
+target_compile_options(
+    ludi_geom_test_options INTERFACE
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${LUDI_GEOM_TEST_ARCH}>>:-march=${LUDI_GEOM_TEST_ARCH}>
+    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<STREQUAL:${LUDI_GEOM_TEST_ARCH},x86-64-v3>>:/arch:AVX2>
 )
 
 # The game boards the tests run on are fixtures, not part of the installed interface.
